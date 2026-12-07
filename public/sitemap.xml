@@ -191,6 +191,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://faocamera.vn/thue-may-anh-canon-ixy2000is</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://faocamera.vn/thue-may-anh-canon-ixy-910</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -207,6 +212,11 @@
   </url>
   <url>
     <loc>https://faocamera.vn/thue-may-anh-fujifilm-xs20</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://faocamera.vn/thue-may-anh-fujifilm-xs20sm</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -297,6 +307,11 @@
   </url>
   <url>
     <loc>https://faocamera.vn/thue-may-anh-sony-zv-1</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://faocamera.vn/thue-may-anh-dji-pk4p</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
