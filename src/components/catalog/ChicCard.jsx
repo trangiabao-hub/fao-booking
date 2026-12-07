@@ -2,7 +2,15 @@ import React, { useCallback } from "react";
 import { format, isValid } from "date-fns";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { MapPin, Star, Clock3, Check, Bell, ShoppingCart } from "lucide-react";
+import {
+  MapPin,
+  Star,
+  Clock3,
+  Check,
+  Bell,
+  ShoppingCart,
+  Camera,
+} from "lucide-react";
 import { BRANCHES } from "../../data/bookingConstants";
 import { formatPriceK } from "../../utils/bookingHelpers";
 import { parseDeviceReleaseDate } from "../../utils/deviceReleaseDate";
@@ -23,7 +31,7 @@ function ChicCardInner({
   index = 0,
   crossBranchHint,
   onSwitchToBranch,
-  priceFootnote = "Giá đã áp dụng ưu đãi trong tuần",
+  priceFootnote = "Giá đặc biệt trong tuần",
   selectAddLabel = "Thêm vào đơn",
   selectRemoveLabel = "Bỏ chọn",
   pickedLabel,
@@ -34,12 +42,10 @@ function ChicCardInner({
   const savingAmount = (pricing?.original || 0) - (pricing?.discounted || 0);
   const savingLabel = savingAmount > 0 ? formatPriceK(savingAmount) : null;
 
-  const discountedDisplayLabel =
+  const priceUnitLabel =
     pricing?.durationType === "SIX_HOURS"
-      ? `${discountedLabel} / 6 tiếng`
-      : `${discountedLabel} / ${
-          billableDays > 1 ? `${billableDays} ngày` : "ngày"
-        }`;
+      ? "/ 6 tiếng"
+      : `/ ${billableDays > 1 ? `${billableDays} ngày` : "ngày"}`;
 
   const isHot = device.bookingCount > 5 || device.priceOneDay >= 400000;
 
@@ -231,16 +237,17 @@ function ChicCardInner({
             }}
           />
 
-          <div className="absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-2.5">
+          <div className="absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-2 sm:p-2.5">
             <div />
 
             <div className="flex flex-col items-end gap-1.5">
+              {/* Mobile: 1 dòng gọn để không che máy trên card ~170px; từ sm: ô 2 dòng. */}
               {savingLabel ? (
-                <div className="flex min-w-[4.75rem] flex-col items-center justify-center rounded-xl border border-amber-200 bg-black/85 px-3 py-2 text-center shadow-md backdrop-blur-md">
-                  <span className="mb-[2px] text-[9px] font-bold leading-none tracking-wide text-amber-300/90">
-                    Giảm ngay
+                <div className="flex items-baseline gap-1 rounded-full border border-[#f5c400] bg-[#ffd600] px-2 py-[3px] shadow-[0_4px_10px_rgba(255,196,0,0.35)] sm:min-w-[4.75rem] sm:flex-col sm:items-center sm:gap-0 sm:rounded-xl sm:px-3 sm:py-2 sm:text-center sm:shadow-[0_6px_14px_rgba(255,196,0,0.4)]">
+                  <span className="text-[9px] font-black uppercase leading-none tracking-wide text-[#b91c1c] sm:mb-[2px]">
+                    Giảm<span className="hidden sm:inline"> ngay</span>
                   </span>
-                  <span className="text-sm font-black leading-none text-amber-100 sm:text-base">
+                  <span className="text-[11px] font-black leading-none text-[#dc2626] sm:text-base">
                     {savingLabel}
                   </span>
                 </div>
@@ -300,9 +307,9 @@ function ChicCardInner({
           )}
         </div>
 
-        <div className="flex flex-col gap-3.5 p-3.5 sm:gap-4 sm:p-4">
+        <div className="flex flex-col gap-2 p-2 sm:gap-4 sm:p-4">
           <div>
-            <h3 className="line-clamp-2 text-[13px] font-black uppercase leading-snug tracking-[0.04em] text-[#171717] sm:text-sm lg:text-[15px]">
+            <h3 title={device.displayName} className="truncate text-[13px] font-black uppercase leading-snug tracking-[0.04em] text-[#171717] sm:text-sm lg:text-[15px]">
               {device.displayName}
             </h3>
 
@@ -319,28 +326,38 @@ function ChicCardInner({
             ) : null}
           </div>
 
-          <div className="rounded-2xl border border-pink-100 bg-gradient-to-br from-[#fff8fc] to-white px-3.5 py-3">
-            <div className="flex flex-col gap-1.5">
+          <div className="rounded-xl border border-pink-100 bg-gradient-to-br from-[#fff8fc] to-white px-2 py-1.5 sm:rounded-2xl sm:px-3.5 sm:py-3">
+            {/*
+              Giá gốc to hơn giá sau giảm (Coulter & Coulter 2005): chữ nhỏ được
+              cảm nhận là "ít tiền" → mức giảm trông lớn hơn. Giá sau giảm vẫn
+              nổi nhờ màu + độ đậm, không nhờ cỡ chữ.
+            */}
+            <div className="flex flex-col gap-1">
               {/* Giá gạch chỉ có nghĩa khi thực sự giảm — bằng giá thì bỏ luôn. */}
               {savingLabel ? (
-                <span className="text-sm font-semibold leading-none text-gray-400 line-through decoration-rose-400 decoration-1 sm:text-base">
+                <span className="text-lg font-bold leading-none text-gray-500 line-through decoration-rose-400 decoration-[1.5px] sm:text-xl">
                   {originalLabel}
                 </span>
               ) : null}
 
-              <span className="text-xl font-black leading-tight text-[#d43487] sm:text-2xl">
-                {discountedDisplayLabel}
+              <span className="flex items-baseline gap-1 whitespace-nowrap leading-tight">
+                <span className="text-base font-black text-[#d43487] sm:text-lg">
+                  {discountedLabel}
+                </span>
+                <span className="text-[11px] font-semibold text-[#9b5879] sm:text-xs">
+                  {priceUnitLabel}
+                </span>
               </span>
             </div>
 
             {savingLabel ? (
-              <p className="mt-2.5 text-[10px] font-semibold leading-snug text-[#9b5879]">
+              <p className="mt-1.5 text-[10px] font-semibold leading-snug text-[#9b5879] sm:mt-2.5">
                 {priceFootnote}
               </p>
             ) : null}
           </div>
 
-          <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-1.5 sm:gap-2.5">
             {availabilityUnknown ? (
               <div
                 className="fao-skeleton flex w-full items-center justify-center gap-2 rounded-xl border border-[#f5d7e6] px-3 py-3 text-xs font-black uppercase leading-tight tracking-[0.07em] text-[#b07a97] sm:text-[13px]"
@@ -358,10 +375,13 @@ function ChicCardInner({
               <button
                 type="button"
                 onClick={handleNotifyWaitlistClick}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-[#ffd3e7] bg-[#fff5fa] px-3 py-2.5 text-xs font-black uppercase tracking-[0.06em] text-[#E85C9C] shadow-sm transition-all duration-200 hover:bg-[#ffe9f4]"
+                aria-label="Nhận thông báo khi trống"
+                className="flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#ffd3e7] bg-[#fff5fa] px-2 py-2.5 text-[11px] font-black uppercase tracking-[0.03em] text-[#E85C9C] shadow-sm transition-all duration-200 hover:bg-[#ffe9f4] sm:gap-2 sm:rounded-2xl sm:px-3 sm:text-xs sm:tracking-[0.06em]"
               >
-                <Bell size={14} />
-                Nhận thông báo khi trống
+                <Bell size={14} className="shrink-0" />
+                {/* Card mobile ~160px: chữ đầy đủ phải xuống 2 dòng. */}
+                <span className="sm:hidden">Báo khi trống</span>
+                <span className="hidden sm:inline">Nhận thông báo khi trống</span>
               </button>
             ) : !isAvailable && blockedBeforeRelease ? (
               <div className="rounded-2xl border border-[#ffd0e8] bg-[#fff8fc] px-3 py-2.5 text-center text-xs font-semibold leading-snug text-[#444]">
@@ -400,7 +420,7 @@ function ChicCardInner({
                   type="button"
                   onClick={handleQuickBook}
                   disabled={!isAvailable}
-                  className={`min-w-0 flex-1 rounded-xl px-3 py-3 text-xs font-black uppercase leading-tight tracking-[0.07em] transition-all duration-200 sm:text-[13px] ${
+                  className={`min-w-0 flex-1 truncate whitespace-nowrap rounded-xl px-1.5 py-2.5 text-[11px] font-black uppercase leading-tight tracking-[0.02em] transition-all duration-200 sm:px-3 sm:py-3 sm:text-[13px] sm:tracking-[0.07em] ${
                     isAvailable
                       ? "bg-gradient-to-r from-[#f1469d] via-[#df4eb2] to-[#b65bff] text-white shadow-[0_14px_26px_rgba(225,69,154,0.34)] hover:-translate-y-0.5 hover:shadow-[0_18px_32px_rgba(225,69,154,0.42)]"
                       : "cursor-not-allowed bg-gray-200 text-gray-500"
@@ -419,7 +439,7 @@ function ChicCardInner({
                     title={isSelected ? selectRemoveLabel : selectAddLabel}
                     aria-label={isSelected ? selectRemoveLabel : selectAddLabel}
                     aria-pressed={isSelected}
-                    className={`relative flex w-12 shrink-0 items-center justify-center rounded-xl border transition-all duration-200 ${
+                    className={`relative flex w-10 shrink-0 items-center justify-center rounded-xl border transition-all sm:w-12 duration-200 ${
                       isSelected
                         ? "border-[#E85C9C] bg-[#E85C9C] text-white"
                         : "border-[#ffd3e7] bg-white text-[#E85C9C] hover:bg-[#fff1f7]"
@@ -436,12 +456,14 @@ function ChicCardInner({
               </div>
             )}
 
+            {/* Link phụ, nhỏ: không giành sự chú ý với nút Đặt ngay. */}
             <Link
               to={feedbackHref || "/feedback"}
               onClick={(e) => e.stopPropagation()}
-              className="w-full rounded-2xl border border-[#ffd3e7] bg-white px-3 py-2 text-center text-[11px] font-black uppercase tracking-[0.06em] text-[#d43487] transition-all duration-200 hover:bg-[#fff1f7]"
+              className="inline-flex items-center justify-center gap-1 self-center py-0.5 text-[11px] font-semibold text-[#9b5879] underline decoration-[#f5c6dc] underline-offset-2 transition-colors duration-200 hover:text-[#d43487] sm:text-xs"
             >
-              Ảnh feedback
+              <Camera size={12} strokeWidth={2.2} className="shrink-0" />
+              Xem ảnh feedback
             </Link>
           </div>
         </div>

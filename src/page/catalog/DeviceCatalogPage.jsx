@@ -1359,12 +1359,12 @@ export default function DeviceCatalogPage() {
   const catalogPriceFootnote = useMemo(() => {
     if (isShopPartner) return `Giá đối tác ${shopPartner.shopName} · trả sau`;
     if (normalizeBookingBranchId(availabilityPrefs.branchId) !== "Q9") {
-      return "Giá đã áp dụng ưu đãi trong tuần";
+      return "Giá đặc biệt trong tuần";
     }
     const { fromDateTime, toDateTime } = pricingContext;
     return isQ9MayPromoEligible(fromDateTime, toDateTime)
       ? "Giảm sốc mừng khai trương"
-      : "Giá đã áp dụng ưu đãi trong tuần";
+      : "Giá đặc biệt trong tuần";
   }, [availabilityPrefs.branchId, pricingContext, isShopPartner, shopPartner]);
 
   const getDevicePricing = useCallback(
@@ -2494,7 +2494,7 @@ export default function DeviceCatalogPage() {
       <PageBackground />
       <PinkTapeMarquee />
 
-      <div className="z-20 mx-auto w-full max-w-2xl px-3 pt-16 sm:px-4 lg:max-w-5xl xl:max-w-6xl">
+      <div className="z-20 mx-auto w-full max-w-2xl px-1.5 pt-16 sm:px-4 lg:max-w-5xl xl:max-w-6xl">
         {/* Header */}
         <div className="text-center mb-8 relative">
           <Link
@@ -2841,7 +2841,7 @@ export default function DeviceCatalogPage() {
         <div className="min-h-[50vh]">
           {isLoading ? (
             <div
-              className="grid grid-cols-2 gap-2 sm:gap-2.5 xl:grid-cols-4 xl:gap-3 items-start"
+              className="grid grid-cols-2 gap-1 sm:gap-2.5 xl:grid-cols-4 xl:gap-3 items-start"
               role="status"
               aria-label="Đang tải danh sách máy"
             >
@@ -2942,7 +2942,7 @@ export default function DeviceCatalogPage() {
                       <h3 className="mb-2 px-0.5 text-xs font-black uppercase tracking-[0.2em] text-[#222] border-b border-[#222]/10 pb-1.5 sm:mb-3 sm:pb-2 sm:text-sm">
                         {section.title}
                       </h3>
-                      <div className="grid grid-cols-2 gap-2 sm:gap-2.5 xl:grid-cols-4 xl:gap-3 items-start">
+                      <div className="grid grid-cols-2 gap-1 sm:gap-2.5 xl:grid-cols-4 xl:gap-3 items-start">
                         {section.devices.map((device, idx) => (
                           <ChicCard
                             key={
@@ -3001,7 +3001,7 @@ export default function DeviceCatalogPage() {
                   key={selectedCategory}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="grid grid-cols-2 gap-2 sm:gap-2.5 xl:grid-cols-4 xl:gap-3 items-start"
+                  className="grid grid-cols-2 gap-1 sm:gap-2.5 xl:grid-cols-4 xl:gap-3 items-start"
                 >
                   {filteredDevices.map((device, idx) => (
                     <ChicCard
@@ -3095,7 +3095,7 @@ export default function DeviceCatalogPage() {
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.2 }}
-                        className="mt-4 grid grid-cols-2 gap-2 sm:gap-2.5 xl:grid-cols-4 xl:gap-3 items-start"
+                        className="mt-4 grid grid-cols-2 gap-1 sm:gap-2.5 xl:grid-cols-4 xl:gap-3 items-start"
                       >
                         {filteredAlternateBranchDevicesAvailable.map(
                           (device, idx) => (
@@ -3112,7 +3112,7 @@ export default function DeviceCatalogPage() {
                               priceFootnote={
                                 isShopPartner
                                   ? catalogPriceFootnote
-                                  : "Giá đã áp dụng ưu đãi trong tuần"
+                                  : "Giá đặc biệt trong tuần"
                               }
                               onQuickBook={handleQuickBook}
                               onSuggestedQuickBook={handleSuggestedQuickBook}
