@@ -35,7 +35,7 @@ export function isNonDiscountDay(date) {
 export const EVENING_PICKUP_HOUR = 19;
 const MORNING_RETURN_HOUR = 10;
 
-const TET_DAYS = ["2026-02-16", "2026-02-17", "2026-02-18", "2026-02-19"];
+const TET_DAYS = ["2027-02-04", "2027-02-05", "2027-02-06", "2027-02-07", "2027-02-08"];
 
 export function getEffectiveRentalBounds(startDay, endDay) {
   let effectiveStart = startDay.clone();
