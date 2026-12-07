@@ -199,26 +199,24 @@ function findEveningShiftSuggestion(devices, prefs) {
   return null;
 }
 
+/**
+ * Gợi ý 6 tiếng chỉ cho "ngày khách cần xài" = ngày lịch chiếm nhiều giờ nhất
+ * trong khung thuê. Không ưu tiên ngày nhận máy:
+ *   - Nhận 9h 3/12 → trả 9h 4/12: 3/12 có 15h, 4/12 có 9h → gợi ý 3/12.
+ *   - Nhận 20h 3/12 → trả 20h 4/12: 3/12 có 4h, 4/12 có 20h → gợi ý 4/12.
+ * Ngày đó hết slot thì không gợi ý ngày khác — khách không cần máy ngày đó.
+ */
 function findSixHourSuggestion(devices, prefs, rentFrom, rentTo) {
   const rentDurationMs = rentTo.getTime() - rentFrom.getTime();
   const oneDayMs = 24 * 60 * 60 * 1000;
   if (rentDurationMs > oneDayMs) return null;
 
-  const pickupDay = normalizeDate(prefs.date || rentFrom);
-  const sortedDays = daysSortedByRentalOverlapDesc(rentFrom, rentTo);
-  const pickupMs = pickupDay?.getTime();
-  const days = [
-    pickupDay,
-    ...sortedDays.filter((day) => day.getTime() !== pickupMs),
-  ].filter(Boolean);
+  const [usageDay] = daysSortedByRentalOverlapDesc(rentFrom, rentTo);
+  if (!usageDay) return null;
 
-  for (const day of days) {
-    const choices = buildSixHourChoicesForDay(devices, prefs, day);
-    if (choices.length > 0) {
-      return { sixHourChoices: choices, sixHourLabelDay: day };
-    }
-  }
-  return null;
+  const choices = buildSixHourChoicesForDay(devices, prefs, usageDay);
+  if (choices.length === 0) return null;
+  return { sixHourChoices: choices, sixHourLabelDay: usageDay };
 }
 
 /**
