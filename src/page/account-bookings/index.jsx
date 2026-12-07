@@ -671,7 +671,7 @@ export default function AccountBookingsPage() {
 
                       <div className="flex flex-col gap-2 border-t border-[#F5E9EF] px-3.5 py-3 sm:flex-row sm:flex-wrap md:px-5 md:py-3.5">
                         {booking.orderIdNew &&
-                        ["PAYMENT", "IN_RENT", "DONE", "CREATED"].includes(status) ? (
+                        ["PAYMENT", "IN_RENT", "DONE", "REFUNDED", "CREATED"].includes(status) ? (
                           <Link
                             to={`/album/order/${booking.orderIdNew}`}
                             className="inline-flex w-full min-h-[44px] items-center justify-center gap-2 rounded-2xl bg-pink-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-pink-700 sm:w-auto sm:px-6 sm:py-3"
