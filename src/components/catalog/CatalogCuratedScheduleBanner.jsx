@@ -28,38 +28,6 @@ function formatDay(d) {
   return `${WEEKDAY_VI[d.getDay()]}, ${d.getDate()}/${d.getMonth() + 1}`;
 }
 
-function ScheduleCell({ label, date, align = "left" }) {
-  const alignCls = align === "right" ? "items-end text-right" : "items-start text-left";
-  return (
-    <div className={`flex shrink-0 flex-col ${alignCls}`}>
-      <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#b0a9a4]">{label}</span>
-      <span className="mt-1 whitespace-nowrap text-[17px] font-black leading-none tabular-nums text-[#1f1f1f]">
-        {formatHour(date)}
-        <span className="ml-1 text-[13px] font-bold text-[#55504b]">{dayPeriod(date)}</span>
-      </span>
-      <span className="mt-1 whitespace-nowrap text-[12px] font-semibold text-[#8a847f]">
-        {formatDay(date)}
-      </span>
-    </div>
-  );
-}
-
-function DurationConnector({ label }) {
-  return (
-    <div className="flex min-w-[56px] flex-1 items-center px-2 sm:px-4" aria-hidden>
-      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#E85C9C]" />
-      <span className="h-px flex-1 border-t border-dashed border-[#f0b8d1]" />
-      {label ? (
-        <span className="mx-1.5 shrink-0 whitespace-nowrap rounded-full bg-[#fff0f7] px-2 py-0.5 text-[10.5px] font-bold text-[#E85C9C]">
-          {label}
-        </span>
-      ) : null}
-      <span className="h-px flex-1 border-t border-dashed border-[#f0b8d1]" />
-      <span className="h-1.5 w-1.5 shrink-0 rounded-full border-[1.5px] border-[#E85C9C] bg-white" />
-    </div>
-  );
-}
-
 function formatDuration(from, to) {
   const hours = Math.round((to - from) / 3600000);
   if (hours <= 0) return "";
@@ -67,6 +35,104 @@ function formatDuration(from, to) {
   const days = Math.floor(hours / 24);
   const rest = hours % 24;
   return rest ? `${days} ngày ${rest} tiếng` : `${days} ngày`;
+}
+
+/**
+ * Lịch thuê + chi nhánh gọn 2 dòng (dùng chung cho link shop gửi và khách tự chọn lịch).
+ * Giữ phần đầu catalog thấp để máy hiện ngay trong màn hình đầu.
+ */
+export function CatalogScheduleStrip({
+  pickupReturnSummary,
+  rangeFrom,
+  rangeTo,
+  branchId,
+  branchLabel,
+  onChangeTime,
+  onChangeBranch,
+  durationLabel,
+  altHint,
+}) {
+  const branchInfo = BRANCHES.find((b) => b.id === branchId);
+  const branch = String(branchLabel || branchInfo?.label || "")
+    .replace(/^FAO\s*/i, "")
+    .trim();
+  const hasRange = isValidDate(rangeFrom) && isValidDate(rangeTo) && rangeTo > rangeFrom;
+  const duration = durationLabel || (hasRange ? formatDuration(rangeFrom, rangeTo) : "");
+  const edit =
+    "shrink-0 inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11.5px] font-bold text-[#E85C9C] active:bg-[#fff0f7] touch-manipulation";
+  const when = (d) => (
+    <span className="whitespace-nowrap">
+      <b className="font-black text-[#1f1f1f]">
+        {formatHour(d)} {dayPeriod(d)}
+      </b>{" "}
+      <span className="text-[#8a847f]">{formatDay(d)}</span>
+    </span>
+  );
+  return (
+    <div className="px-3 py-1.5 text-[12.5px] leading-tight text-[#55504b]">
+      <div className="flex min-h-[34px] items-center gap-2">
+        <CalendarDays size={14} className="shrink-0 text-[#E85C9C]" aria-hidden />
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5">
+          {hasRange ? (
+            <>
+              {when(rangeFrom)}
+              <span className="text-[#c9a3b6]" aria-hidden>→</span>
+              {when(rangeTo)}
+              {duration ? (
+                <span className="hidden rounded-full bg-[#fff0f7] px-1.5 py-px text-[10.5px] font-bold text-[#E85C9C] min-[420px]:inline">
+                  {duration}
+                </span>
+              ) : null}
+            </>
+          ) : (
+            <b className="font-black text-[#1f1f1f]">{pickupReturnSummary}</b>
+          )}
+        </div>
+        {onChangeTime ? (
+          <button type="button" onClick={onChangeTime} className={edit} aria-label="Đổi lịch thuê">
+            <PencilLine size={11} />
+            Đổi
+          </button>
+        ) : null}
+      </div>
+      {branch ? (
+        <div className="flex min-h-[34px] items-center gap-2 border-t border-dashed border-[#f3dbe6]">
+          <MapPin size={14} className="shrink-0 text-[#E85C9C]" aria-hidden />
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <b className="truncate font-black text-[#1f1f1f]">FAO {branch}</b>
+            {branchInfo?.mapUrl ? (
+              <a
+                href={branchInfo.mapUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Chỉ đường"
+                className="inline-flex shrink-0 items-center gap-0.5 text-[11.5px] font-semibold text-[#8a847f] underline decoration-[#e6d6dd] underline-offset-2"
+              >
+                <Navigation size={10} />
+                {altHint ? null : "Chỉ đường"}
+              </a>
+            ) : null}
+            {altHint ? (
+              <button
+                type="button"
+                onClick={altHint.onClick}
+                className="inline-flex min-w-0 items-center gap-0.5 truncate rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-bold text-sky-800 ring-1 ring-sky-200 touch-manipulation"
+              >
+                <span className="truncate">{altHint.label}</span>
+                <span aria-hidden>→</span>
+              </button>
+            ) : null}
+          </div>
+          {onChangeBranch ? (
+            <button type="button" onClick={onChangeBranch} className={edit} aria-label="Đổi chi nhánh">
+              <PencilLine size={11} />
+              Đổi
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 /**
@@ -90,94 +156,25 @@ export default function CatalogCuratedScheduleBanner({
   onViewSelectedModels,
   onViewAllModels,
   modelFilterSelectedLabel,
+  altHint,
 }) {
   if (!pickupReturnSummary) return null;
 
-  const branchInfo = BRANCHES.find((b) => b.id === branchId);
-  const branch = String(branchLabel || branchInfo?.label || "")
-    .replace(/^FAO\s*/i, "")
-    .trim();
-  const hasRange = isValidDate(rangeFrom) && isValidDate(rangeTo) && rangeTo > rangeFrom;
-  const duration = hasRange ? formatDuration(rangeFrom, rangeTo) : "";
-
   return (
     <section
-      className="mb-4 overflow-hidden rounded-2xl border border-[#ffd3e7] bg-white shadow-[0_6px_22px_rgba(232,92,156,0.10)]"
+      className="mb-3 overflow-hidden rounded-xl border border-[#f6dbe7] bg-white"
       aria-label="Lịch thuê shop đã chọn"
     >
-      <div className="bg-[#fff6fa] px-3.5 pb-2.5 pt-3">
-        <div className="rounded-xl bg-white px-3.5 pb-3 pt-2.5 ring-1 ring-[#fbe0ec]">
-          <div className="mb-2 flex items-center justify-between border-b border-[#f6eef1] pb-2">
-            <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[#3d3935]">
-              <CalendarDays size={13} className="text-[#E85C9C]" />
-              Lịch thuê
-            </span>
-            {onChangeTime ? (
-              <button
-                type="button"
-                onClick={onChangeTime}
-                className="inline-flex items-center gap-1 text-[12px] font-bold text-[#E85C9C] touch-manipulation"
-              >
-                <PencilLine size={12} />
-                Đổi lịch
-              </button>
-            ) : null}
-          </div>
-          {hasRange ? (
-            <div className="flex items-center">
-              <ScheduleCell label="Nhận máy" date={rangeFrom} />
-              <DurationConnector label={duration} />
-              <ScheduleCell label="Trả máy" date={rangeTo} align="right" />
-            </div>
-          ) : (
-            <p className="text-[14.5px] font-black leading-snug text-[#1f1f1f]">
-              {pickupReturnSummary}
-            </p>
-          )}
-        </div>
-
-        {branch ? (
-          <div className="mt-2 rounded-xl bg-white px-3.5 pb-3 pt-2.5 ring-1 ring-[#fbe0ec]">
-            <div className="mb-2 flex items-center justify-between border-b border-[#f6eef1] pb-2">
-              <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[#3d3935]">
-                <MapPin size={13} className="text-[#E85C9C]" />
-                Nhận & trả máy
-              </span>
-              {onChangeBranch ? (
-                <button
-                  type="button"
-                  onClick={onChangeBranch}
-                  className="inline-flex items-center gap-1 text-[12px] font-bold text-[#E85C9C] touch-manipulation"
-                >
-                  <PencilLine size={12} />
-                  Đổi chi nhánh
-                </button>
-              ) : null}
-            </div>
-            <div className="flex items-end justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-[15px] font-black leading-tight text-[#1f1f1f]">FAO {branch}</p>
-                {branchInfo?.address ? (
-                  <p className="mt-1 text-[12.5px] leading-snug text-[#77716c]">
-                    {branchInfo.address}
-                  </p>
-                ) : null}
-              </div>
-              {branchInfo?.mapUrl ? (
-                <a
-                  href={branchInfo.mapUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#fff0f7] px-2.5 py-1 text-[11.5px] font-bold text-[#E85C9C]"
-                >
-                  <Navigation size={11} />
-                  Chỉ đường
-                </a>
-              ) : null}
-            </div>
-          </div>
-        ) : null}
-      </div>
+      <CatalogScheduleStrip
+        pickupReturnSummary={pickupReturnSummary}
+        rangeFrom={rangeFrom}
+        rangeTo={rangeTo}
+        branchId={branchId}
+        branchLabel={branchLabel}
+        onChangeTime={onChangeTime}
+        onChangeBranch={onChangeBranch}
+        altHint={altHint}
+      />
 
       {!picks.length && picksLoadingCount > 0 ? (
         <div className="px-3.5 pb-1 pt-2.5" role="status" aria-label="Đang tải máy shop gửi">
@@ -276,10 +273,10 @@ export default function CatalogCuratedScheduleBanner({
         <button
           type="button"
           onClick={onSeeMore}
-          className="flex w-full items-center justify-center gap-1.5 border-t border-[#f3eef0] bg-[#fffafc] py-3 text-[13px] font-bold text-[#55504b] transition-colors active:bg-[#fff0f6] touch-manipulation"
+          className="flex w-full items-center justify-center gap-1.5 border-t border-[#f3eef0] bg-[#fffafc] py-2 text-[12px] font-bold text-[#55504b] transition-colors active:bg-[#fff0f6] touch-manipulation"
         >
           {moreCount > 0 ? `Xem thêm ${moreCount} máy khác còn trống` : "Xem thêm máy khác"}
-          <ChevronDown size={16} className="animate-bounce text-[#E85C9C]" />
+          <ChevronDown size={14} className="text-[#E85C9C]" />
         </button>
       ) : null}
 

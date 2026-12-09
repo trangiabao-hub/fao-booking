@@ -19,6 +19,20 @@
         "../fao-market/src/server.js"
       ],
       "port": 4317
+    },
+    {
+      "name": "tv-panel",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "/Users/macbook/tv-tools/panel/server.py"
+      ],
+      "port": 8686
+    },
+    {
+      "name": "tv-home-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8687", "--directory", "/Users/macbook/tv-tools/tv-home/app/src/main/assets"],
+      "port": 8687
     }
   ]
 }

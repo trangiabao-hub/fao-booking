@@ -1,5 +1,4 @@
 import React, { useRef, useState, useEffect, useCallback } from "react";
-import { Sparkles } from "lucide-react";
 
 export default function StylishTabs({ activeTab, setActiveTab, categories }) {
   const scrollRef = useRef(null);
@@ -31,66 +30,49 @@ export default function StylishTabs({ activeTab, setActiveTab, categories }) {
     scrollRef.current?.scrollBy({ left: dir * 200, behavior: "smooth" });
   }, []);
 
-  return (
-    <div className="w-full mb-6 z-20 pt-2 relative">
-      {canScrollLeft && (
-        <div
-          className="absolute left-0 top-0 bottom-0 w-10 z-30 flex items-center justify-center cursor-pointer"
-          style={{
-            background: "linear-gradient(to right, #FEF5ED 60%, transparent)",
-          }}
-          onClick={() => scrollBy(-1)}
-        >
-          <span className="text-[#FF69B4] text-xl font-bold animate-pulse">
-            ‹
-          </span>
-        </div>
-      )}
+  const fade = (dir) => (
+    <button
+      type="button"
+      aria-label={dir < 0 ? "Cuộn trái" : "Cuộn phải"}
+      onClick={() => scrollBy(dir)}
+      className={`absolute top-0 bottom-0 z-30 flex w-8 items-center justify-center text-[15px] text-[#2b2523] ${
+        dir < 0 ? "left-0" : "right-0"
+      }`}
+      style={{
+        background: `linear-gradient(to ${dir < 0 ? "right" : "left"}, #fbf3ef 55%, transparent)`,
+      }}
+    >
+      {dir < 0 ? "‹" : "›"}
+    </button>
+  );
 
-      {canScrollRight && (
-        <div
-          className="absolute right-0 top-0 bottom-0 w-10 z-30 flex items-center justify-center cursor-pointer"
-          style={{
-            background: "linear-gradient(to left, #FEF5ED 60%, transparent)",
-          }}
-          onClick={() => scrollBy(1)}
-        >
-          <span className="text-[#FF69B4] text-xl font-bold animate-pulse">
-            ›
-          </span>
-        </div>
-      )}
+  /* Tonal style: square hairline segments, ink fill for the active tab, pink stays for actions only. */
+  return (
+    <div className="relative z-20 mb-3 w-full">
+      {canScrollLeft && fade(-1)}
+      {canScrollRight && fade(1)}
 
       <div
         ref={scrollRef}
-        className="overflow-x-auto no-scrollbar px-2 touch-pan-x"
+        className="overflow-x-auto no-scrollbar touch-pan-x"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
-        <div className="flex justify-start md:justify-center gap-3 min-w-max pb-2 px-2">
+        <div className="flex min-w-max justify-start gap-px border border-[rgba(43,37,35,0.14)] bg-[rgba(43,37,35,0.14)] md:min-w-0 md:w-full">
           {categories.map((cat) => {
             const isActive = activeTab === cat.key;
             return (
               <button
                 key={cat.key}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => setActiveTab(cat.key)}
-                className={`relative px-5 py-2.5 rounded-lg uppercase text-xs md:text-sm font-black tracking-widest transition-all duration-200 active:scale-95 touch-manipulation group ${
+                className={`h-9 flex-1 whitespace-nowrap px-4 text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors touch-manipulation ${
                   isActive
-                    ? "text-[#FF9FCA] translate-y-[-1px]"
-                    : "text-[#555] bg-white border border-transparent"
+                    ? "bg-[#2b2523] text-white"
+                    : "bg-[#fbf8f5] text-[#5d5450] hover:text-[#2b2523]"
                 }`}
               >
-                {isActive && (
-                  <div className="absolute inset-0 rounded-lg bg-[#222] border border-[#222] shadow-[3px_3px_0_#ddd] -z-10" />
-                )}
-                <span
-                  className={`relative z-10 flex items-center gap-2 transition-all ${
-                    isActive ? "text-[#FF9FCA]" : ""
-                  }`}
-                >
-                  {cat.label}
-                  {isActive && <Sparkles size={12} fill="currentColor" />}
-                </span>
+                {cat.label}
               </button>
             );
           })}

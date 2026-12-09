@@ -65,12 +65,15 @@ import { auth, googleProvider } from "../../config/firebase";
 import useBookingSocket from "../../lib/useBookingSocket";
 import "react-datepicker/dist/react-datepicker.css";
 
-import ChicCard from "../../components/catalog/ChicCard";
+// Tonal card (local preview); classic card: ../../components/catalog/ChicCard
+import ChicCard from "../../components/catalog/TonalCard";
 import ChicCardSkeleton from "../../components/catalog/ChicCardSkeleton";
 import StylishTabs from "../../components/catalog/StylishTabs";
 import FilterModal from "../../components/catalog/FilterModal";
 import AvailabilityGate from "../../components/catalog/AvailabilityGate";
-import CatalogCuratedScheduleBanner from "../../components/catalog/CatalogCuratedScheduleBanner";
+import CatalogCuratedScheduleBanner, {
+  CatalogScheduleStrip,
+} from "../../components/catalog/CatalogCuratedScheduleBanner";
 import CatalogCuratedEditSheet from "../../components/catalog/CatalogCuratedEditSheet";
 import CatalogModelFilterToggle from "../../components/catalog/CatalogModelFilterToggle";
 import CatalogStaffShareActions from "../../components/catalog/CatalogStaffShareActions";
@@ -1220,6 +1223,11 @@ export default function DeviceCatalogPage() {
       return next;
     });
   }, [processedDevicesLocalBranch, availabilityConfirmed]);
+
+  /** Lỗi đặt từ thanh giỏ (drawer đang đóng) → mở drawer để khách thấy lỗi. */
+  useEffect(() => {
+    if (cartCheckoutError) setShowCartDrawer(true);
+  }, [cartCheckoutError]);
 
   const handleCheckoutFromCart = useCallback(() => {
     setCartCheckoutError("");
@@ -2408,6 +2416,49 @@ export default function DeviceCatalogPage() {
 
   const modelFilterSelectedLabel = `Máy shop gửi (${activeModelFilterKeys.length})`;
 
+  const openAlternateBranchOptions = useCallback(() => {
+    setShowAlternateBranchOptions(true);
+    // Khối chi nhánh khác nằm cuối danh sách dài: nhảy thẳng (smooth dừng sớm khi ảnh tải làm đổi layout), canh lại 1 lần.
+    const jump = () =>
+      document
+        .getElementById("catalog-alternate-branch-options")
+        ?.scrollIntoView({ behavior: "auto", block: "start" });
+    window.requestAnimationFrame(jump);
+    window.setTimeout(jump, 450);
+  }, []);
+
+  /** Gợi ý chi nhánh khác còn máy — lồng vào dòng chi nhánh của khối lịch (khách). */
+  const scheduleAltHint = useMemo(() => {
+    const n = filteredAlternateBranchDevicesAvailable.length;
+    if (!n || !hasAlternateBranchCatalogResults || !hasCatalogLocalResults) return undefined;
+    const ids = [
+      ...new Set(
+        filteredAlternateBranchDevicesAvailable
+          .map((r) => r.primaryBookBranchId)
+          .filter(Boolean),
+      ),
+    ];
+    const short =
+      ids.length === 1
+        ? ids[0] === "Q9"
+          ? "Thủ Đức"
+          : (BRANCHES.find((b) => b.id === ids[0])?.label || "").replace(/^FAO\s*/i, "")
+        : "";
+    return {
+      label: short ? `${short} còn ${n} máy` : `+${n} máy chi nhánh khác`,
+      onClick: openAlternateBranchOptions,
+    };
+  }, [
+    filteredAlternateBranchDevicesAvailable,
+    hasAlternateBranchCatalogResults,
+    hasCatalogLocalResults,
+    openAlternateBranchOptions,
+  ]);
+
+  /** Khách đã có lịch → phần đầu trang thu gọn để máy hiện ngay màn đầu. Nhân viên giữ nguyên giao diện cũ. */
+  const compactTop =
+    !isStaffUser && (availabilityConfirmed || showCuratedCustomerBanner);
+
   const availabilityDisplay = useMemo(() => {
     const from = availabilityRange.fromDateTime;
     const to = availabilityRange.toDateTime;
@@ -2494,33 +2545,46 @@ export default function DeviceCatalogPage() {
       <PageBackground />
       <PinkTapeMarquee />
 
-      <div className="z-20 mx-auto w-full max-w-2xl px-1.5 pt-16 sm:px-4 lg:max-w-5xl xl:max-w-6xl">
-        {/* Header */}
-        <div className="text-center mb-8 relative">
-          <Link
-            to="/"
-            className="absolute left-0 top-2 p-2 hover:bg-white/50 rounded-full transition-colors"
-          >
-            <ArrowRight size={20} className="rotate-180 text-[#555]" />
-          </Link>
+      <div className={`z-20 mx-auto w-full max-w-2xl px-1.5 ${compactTop ? "pt-12 md:pt-16" : "pt-16"} sm:px-4 lg:max-w-5xl xl:max-w-6xl`}>
+        {/* Header — sau khi đã chọn lịch thì thu gọn: chỉ còn hàng tìm kiếm */}
+        {compactTop ? (
+          <h1 className="sr-only">Thuê máy ảnh</h1>
+        ) : (
+          <div className="text-center mb-8 relative">
+            <Link
+              to="/"
+              className="absolute left-0 top-2 p-2 hover:bg-white/50 rounded-full transition-colors"
+            >
+              <ArrowRight size={20} className="rotate-180 text-[#555]" />
+            </Link>
 
-          <h1
-            className="text-3xl md:text-4xl font-black text-transparent uppercase tracking-[-0.03em] leading-[0.9] mb-2"
-            style={{
-              fontFamily: "Impact, sans-serif",
-              WebkitTextStroke: "1px #E85C9C",
-              textShadow: "3px 3px 0px rgba(255, 194, 223, 0.4)",
-            }}
-          >
-            Thuê Máy Ảnh
-          </h1>
-          <p className="text-sm text-[#777] font-medium">
-            Chọn máy yêu thích của bạn
-          </p>
-        </div>
+            <h1
+              className="text-3xl md:text-4xl font-black text-transparent uppercase tracking-[-0.03em] leading-[0.9] mb-2"
+              style={{
+                fontFamily: "Impact, sans-serif",
+                WebkitTextStroke: "1px #E85C9C",
+                textShadow: "3px 3px 0px rgba(255, 194, 223, 0.4)",
+              }}
+            >
+              Thuê Máy Ảnh
+            </h1>
+            <p className="text-sm text-[#777] font-medium">
+              Chọn máy yêu thích của bạn
+            </p>
+          </div>
+        )}
 
         {/* Search Bar */}
-        <div className="mb-6 flex gap-2">
+        <div className={`flex gap-2 ${compactTop ? "mb-3" : "mb-6"}`}>
+          {compactTop ? (
+            <Link
+              to="/"
+              aria-label="Về trang chủ"
+              className="flex w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#eee] bg-white"
+            >
+              <ArrowRight size={18} className="rotate-180 text-[#555]" />
+            </Link>
+          ) : null}
           <div className="flex-1 relative">
             <Search
               size={18}
@@ -2531,7 +2595,7 @@ export default function DeviceCatalogPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Tìm máy ảnh... (vd: r50 + pocket 3)"
-              className="w-full pl-11 pr-4 py-3 bg-white border-2 border-[#eee] rounded-xl text-sm text-[#333] placeholder:text-[#aaa] focus:outline-none focus:border-[#FF9FCA] transition-colors font-medium"
+              className={`w-full pl-11 pr-4 ${compactTop ? "py-2.5" : "py-3"} bg-white border-2 border-[#eee] rounded-xl text-sm text-[#333] placeholder:text-[#aaa] focus:outline-none focus:border-[#FF9FCA] transition-colors font-medium`}
             />
           </div>
           <button
@@ -2546,17 +2610,19 @@ export default function DeviceCatalogPage() {
           </button>
         </div>
 
-        <div className="mb-4 flex flex-wrap items-center gap-1.5 rounded-xl border border-pink-200/70 bg-[#fff7fb] px-3 py-2.5">
-          <span className="rounded-full bg-[#E85C9C] px-2 py-0.5 text-[11px] font-black text-white">
-            Giảm 20% T2–T6
-          </span>
-          <span className="rounded-full border border-[#E85C9C]/30 bg-white px-2 py-0.5 text-[11px] font-black text-[#E85C9C]">
-            Cọc 0đ cho HSSV
-          </span>
-          <span className="text-[11.5px] text-[#8a8a8a]">
-            Tự áp dụng, không cần nhập mã.
-          </span>
-        </div>
+        {!compactTop ? (
+          <div className="mb-4 flex flex-wrap items-center gap-1.5 rounded-xl border border-pink-200/70 bg-[#fff7fb] px-3 py-2.5">
+            <span className="rounded-full bg-[#E85C9C] px-2 py-0.5 text-[11px] font-black text-white">
+              Giảm 20% T2–T6
+            </span>
+            <span className="rounded-full border border-[#E85C9C]/30 bg-white px-2 py-0.5 text-[11px] font-black text-[#E85C9C]">
+              Cọc 0đ cho HSSV
+            </span>
+            <span className="text-[11.5px] text-[#8a8a8a]">
+              Tự áp dụng, không cần nhập mã.
+            </span>
+          </div>
+        ) : null}
 
         {bookingDraft && bookingDraftRows && !showQuickBookModal ? (
           <BookingDraftBanner
@@ -2585,76 +2651,100 @@ export default function DeviceCatalogPage() {
               modelFilterSelectedLabel={
                 hasModelListFilter ? modelFilterSelectedLabel : undefined
               }
+              altHint={scheduleAltHint}
             />
           )}
 
         {/* Availability Summary — staff hoặc khách tự chọn lịch (không phải link shop gửi) */}
         {availabilityConfirmed && !showCuratedCustomerBanner && (
-          <div className="mb-4 overflow-hidden rounded-xl bg-white shadow-[0_2px_12px_rgba(0,0,0,0.06)] border border-pink-100/60">
-            <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-[#FFF5F9] to-white border-b border-pink-100/50">
-              <span className="text-sm font-black text-[#333] uppercase tracking-wide">
-                {availabilityPrefs.durationType === "SIX_HOURS"
-                  ? "6 tiếng"
-                  : "Thuê theo ngày"}
-              </span>
-              <button
-                type="button"
-                onClick={handleChangeAvailability}
-                className="text-xs font-bold text-[#E85C9C] hover:text-[#c9185b] px-3 py-1.5 rounded-lg hover:bg-[#E85C9C]/10 transition-all touch-manipulation"
-              >
-                Đổi giờ
-              </button>
-            </div>
-            <div className="p-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
-              <div className="rounded-lg bg-gray-50/80 px-3 py-2.5">
-                <p className="text-[10px] uppercase tracking-wider text-gray-500 font-semibold mb-0.5">
-                  Nhận
-                </p>
-                <p className="text-sm font-black text-[#222]">
-                  {availabilityDisplay.fromTime}
-                </p>
-                <p className="text-xs text-gray-500">
-                  {availabilityDisplay.fromDate}
-                </p>
-              </div>
-              <div className="rounded-lg bg-gray-50/80 px-3 py-2.5">
-                <p className="text-[10px] uppercase tracking-wider text-gray-500 font-semibold mb-0.5">
-                  Trả
-                </p>
-                <p className="text-sm font-black text-[#222]">
-                  {availabilityDisplay.toTime}
-                </p>
-                <p className="text-xs text-gray-500">
-                  {availabilityDisplay.toDate}
-                </p>
-              </div>
-              {(() => {
-                const branch = BRANCHES.find(
-                  (b) => b.id === availabilityPrefs.branchId,
-                );
-                return (
-                  <div className="rounded-lg bg-[#FFF0F5] px-3 py-2.5 col-span-2 sm:col-span-1">
-                    <p className="text-[10px] uppercase tracking-wider text-[#E85C9C]/80 font-semibold mb-0.5 flex items-center gap-1">
-                      <MapPin size={10} />
-                      Chi nhánh
+          <div
+            className={
+              isStaffUser
+                ? "mb-4 overflow-hidden rounded-xl bg-white shadow-[0_2px_12px_rgba(0,0,0,0.06)] border border-pink-100/60"
+                : "mb-3 overflow-hidden rounded-xl border border-[#f6dbe7] bg-white"
+            }
+          >
+            {isStaffUser ? (
+              <>
+                <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-[#FFF5F9] to-white border-b border-pink-100/50">
+                  <span className="text-sm font-black text-[#333] uppercase tracking-wide">
+                    {availabilityPrefs.durationType === "SIX_HOURS"
+                      ? "6 tiếng"
+                      : "Thuê theo ngày"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleChangeAvailability}
+                    className="text-xs font-bold text-[#E85C9C] hover:text-[#c9185b] px-3 py-1.5 rounded-lg hover:bg-[#E85C9C]/10 transition-all touch-manipulation"
+                  >
+                    Đổi giờ
+                  </button>
+                </div>
+                <div className="p-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div className="rounded-lg bg-gray-50/80 px-3 py-2.5">
+                    <p className="text-[10px] uppercase tracking-wider text-gray-500 font-semibold mb-0.5">
+                      Nhận
                     </p>
-                    <p className="text-sm font-black text-[#E85C9C]">
-                      {branch?.label ?? ""}
+                    <p className="text-sm font-black text-[#222]">
+                      {availabilityDisplay.fromTime}
                     </p>
-                    {branch?.address && (
-                      <a
-                        href={branch.mapUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-[11px] text-[#777] hover:text-[#E85C9C] transition-colors mt-0.5 block leading-tight"
-                      >
-                        📍 {branch.address}
-                      </a>
-                    )}
+                    <p className="text-xs text-gray-500">
+                      {availabilityDisplay.fromDate}
+                    </p>
                   </div>
-                );
-              })()}
-            </div>
+                  <div className="rounded-lg bg-gray-50/80 px-3 py-2.5">
+                    <p className="text-[10px] uppercase tracking-wider text-gray-500 font-semibold mb-0.5">
+                      Trả
+                    </p>
+                    <p className="text-sm font-black text-[#222]">
+                      {availabilityDisplay.toTime}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {availabilityDisplay.toDate}
+                    </p>
+                  </div>
+                  {(() => {
+                    const branch = BRANCHES.find(
+                      (b) => b.id === availabilityPrefs.branchId,
+                    );
+                    return (
+                      <div className="rounded-lg bg-[#FFF0F5] px-3 py-2.5 col-span-2 sm:col-span-1">
+                        <p className="text-[10px] uppercase tracking-wider text-[#E85C9C]/80 font-semibold mb-0.5 flex items-center gap-1">
+                          <MapPin size={10} />
+                          Chi nhánh
+                        </p>
+                        <p className="text-sm font-black text-[#E85C9C]">
+                          {branch?.label ?? ""}
+                        </p>
+                        {branch?.address && (
+                          <a
+                            href={branch.mapUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-[11px] text-[#777] hover:text-[#E85C9C] transition-colors mt-0.5 block leading-tight"
+                          >
+                            📍 {branch.address}
+                          </a>
+                        )}
+                      </div>
+                    );
+                  })()}
+                </div>
+              </>
+            ) : (
+              <CatalogScheduleStrip
+                pickupReturnSummary={catalogPickupReturnSummaryVi}
+                rangeFrom={availabilityRange?.fromDateTime}
+                rangeTo={availabilityRange?.toDateTime}
+                branchId={availabilityPrefs.branchId}
+                branchLabel={curatedBranchLabel}
+                onChangeTime={handleChangeAvailability}
+                durationLabel={
+                  availabilityPrefs.durationType === "SIX_HOURS" ? "6 tiếng" : ""
+                }
+                altHint={scheduleAltHint}
+              />
+            )}
             {isStaffUser && (
               <div className="border-t border-pink-100/50 bg-[#FFFCFD]">
                 <p className="px-4 pt-3 text-[10px] font-bold uppercase tracking-wider text-[#888]">
@@ -2706,7 +2796,8 @@ export default function DeviceCatalogPage() {
           </div>
         ) : null}
 
-        {/* Results Info */}
+        {/* Results Info — khách đã chọn lịch: số máy + gợi ý chi nhánh khác đã lồng vào khối lịch ở trên */}
+        {compactTop && !isLoading && !availabilityPending ? null : (
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-stretch sm:justify-between sm:gap-4 sm:px-0">
           <div className="min-w-0 flex-1">
             {isLoading || availabilityPending ? (
@@ -2836,12 +2927,13 @@ export default function DeviceCatalogPage() {
             )}
           </div>
         </div>
+        )}
 
         {/* Device Grid */}
         <div className="min-h-[50vh]">
           {isLoading ? (
             <div
-              className="grid grid-cols-2 gap-1 sm:gap-2.5 xl:grid-cols-4 xl:gap-3 items-start"
+              className="grid grid-cols-2 gap-px xl:grid-cols-4 items-stretch"
               role="status"
               aria-label="Đang tải danh sách máy"
             >
@@ -2942,7 +3034,7 @@ export default function DeviceCatalogPage() {
                       <h3 className="mb-2 px-0.5 text-xs font-black uppercase tracking-[0.2em] text-[#222] border-b border-[#222]/10 pb-1.5 sm:mb-3 sm:pb-2 sm:text-sm">
                         {section.title}
                       </h3>
-                      <div className="grid grid-cols-2 gap-1 sm:gap-2.5 xl:grid-cols-4 xl:gap-3 items-start">
+                      <div className="grid grid-cols-2 gap-px xl:grid-cols-4 items-stretch">
                         {section.devices.map((device, idx) => (
                           <ChicCard
                             key={
@@ -3001,7 +3093,7 @@ export default function DeviceCatalogPage() {
                   key={selectedCategory}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="grid grid-cols-2 gap-1 sm:gap-2.5 xl:grid-cols-4 xl:gap-3 items-start"
+                  className="grid grid-cols-2 gap-px xl:grid-cols-4 items-stretch"
                 >
                   {filteredDevices.map((device, idx) => (
                     <ChicCard
@@ -3095,7 +3187,7 @@ export default function DeviceCatalogPage() {
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.2 }}
-                        className="mt-4 grid grid-cols-2 gap-1 sm:gap-2.5 xl:grid-cols-4 xl:gap-3 items-start"
+                        className="mt-4 grid grid-cols-2 gap-px xl:grid-cols-4 items-stretch"
                       >
                         {filteredAlternateBranchDevicesAvailable.map(
                           (device, idx) => (
@@ -3310,38 +3402,63 @@ export default function DeviceCatalogPage() {
             className="fixed inset-x-0 z-40 px-3 bottom-[calc(4rem+max(12px,env(safe-area-inset-bottom,0px))+0.75rem)] md:bottom-[calc(5rem+max(12px,env(safe-area-inset-bottom,0px))+0.75rem)]"
           >
             <div className="mx-auto w-full max-w-md md:max-w-5xl">
-              <div className="bg-[#222] text-white rounded-2xl md:rounded-3xl shadow-xl border-2 border-[#E85C9C] p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setCartCheckoutError("");
-                  setShowCartDrawer(true);
-                }}
-                className="flex-1 min-w-0 flex items-center gap-2 sm:gap-3 text-left rounded-lg hover:bg-white/5 transition-colors py-2 px-2 sm:px-3"
-              >
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#E85C9C]/30 border border-[#FF9FCA]/40 flex items-center justify-center shrink-0">
-                  <ShoppingBag className="w-5 h-5 text-[#FF9FCA]" />
-                </div>
-                <div className="min-w-0">
-                  <div className="font-black text-[#FF9FCA] text-xs uppercase tracking-wider">
-                    Giỏ hàng
-                  </div>
-                  <div className="text-sm font-bold truncate">
-                    {`${cartTotalQty} máy · ${cartLines.length} mẫu`}
-                  </div>
-                </div>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setCartLines([]);
-                  setShowCartDrawer(false);
-                  setCartCheckoutError("");
-                }}
-                className="shrink-0 rounded-lg border border-[#FF9FCA]/50 text-[#FF9FCA] text-[10px] sm:text-[11px] font-bold uppercase tracking-wide hover:bg-[#FF9FCA]/15 transition-colors py-1.5 px-2.5 sm:py-2 sm:px-3 whitespace-nowrap leading-tight"
-              >
-                Xóa giỏ
-              </button>
+              {/* Tonal style: vuông, nền nâu đen, hồng chỉ cho nút đặt. */}
+              <div className="flex items-stretch bg-[#2b2523] text-white shadow-[0_12px_30px_-10px_rgba(43,37,35,0.55)]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCartCheckoutError("");
+                    setShowCartDrawer(true);
+                  }}
+                  className="flex min-w-0 flex-1 items-center gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-white/5"
+                  aria-label="Xem giỏ hàng"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-white/25">
+                    <ShoppingBag className="h-4 w-4 text-white" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60">
+                      Giỏ · {cartTotalQty} máy
+                    </span>
+                    <span className="block truncate text-[16px] font-semibold tracking-[-0.02em] tabular-nums">
+                      {(() => {
+                        const sub = cartLines.reduce((sum, line) => {
+                          const r = processedByModelKey.get(line.modelKey);
+                          if (!r) return sum;
+                          const pr = getDevicePricing(r);
+                          return sum + (pr?.discounted || 0) * line.quantity;
+                        }, 0);
+                        return sub > 0
+                          ? `${Math.round(sub).toLocaleString("vi-VN")}đ`
+                          : `${cartLines.length} mẫu`;
+                      })()}
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Xóa giỏ"
+                  title="Xóa giỏ"
+                  onClick={() => {
+                    setCartLines([]);
+                    setShowCartDrawer(false);
+                    setCartCheckoutError("");
+                  }}
+                  className="flex w-11 shrink-0 items-center justify-center border-l border-white/10 text-white/55 transition-colors hover:text-white"
+                >
+                  <Trash2 size={16} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleCheckoutFromCart();
+                  }}
+                  disabled={cartTotalQty === 0}
+                  className="flex shrink-0 items-center gap-2 bg-[#E85C9C] px-4 text-[12px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#d43487] disabled:opacity-40 sm:px-6 whitespace-nowrap"
+                >
+                  Đặt ngay
+                  <span aria-hidden className="text-[15px] tracking-normal">→</span>
+                </button>
               </div>
             </div>
           </motion.div>

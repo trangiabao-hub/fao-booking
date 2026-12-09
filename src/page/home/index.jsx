@@ -1,54 +1,58 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
-import {
-  MagnifyingGlassIcon,
-  PencilSquareIcon,
-  QrCodeIcon,
-  CameraIcon,
-  MapPinIcon,
-  PhoneIcon,
-} from "@heroicons/react/24/outline";
-import { ChevronRightIcon, CheckCircleIcon } from "@heroicons/react/24/solid";
 import SlideNav from "../../components/SlideNav";
 import BookingPromoBanners from "../../components/BookingPromoBanners";
-import {
-  MESSENGER_LINK,
-  PHONE_NUMBER,
-  PHONE_DISPLAY,
-  SOCIAL_LINKS,
-} from "../../data/contactConfig";
+import api from "../../config/axios";
+import { CATALOG_API_TIMEOUT_MS } from "../../constants/catalog";
+import { normalizeDevicesListResponse } from "../../utils/deviceBranch";
+import { SOCIAL_LINKS, PHONE_DISPLAY } from "../../data/contactConfig";
 import { BRANCHES } from "../../data/localBusiness";
+import { TONAL_CARDS } from "../../data/tonalCards";
 import { PRIVACY_POLICY_PATH } from "../../content/privacyPolicyVi";
-import "./homeLanding.css";
+import "./homeTonal.css";
+
+/* Weekday (T2–T6) price is the headline price: list × 0.8. */
+const WEEKDAY = 0.8;
 
 const NAV = [
-  { to: "/", label: "Trang chủ" },
-  { to: "/catalog", label: "Đặt lịch" },
+  { to: "/catalog", label: "Xem menu" },
+  { href: "#uu-dai", label: "Ưu đãi" },
   { to: "/feedback", label: "Feedback & HDSD" },
   { to: "/my-bookings", label: "Đơn hàng" },
   { to: "/account", label: "Tài khoản" },
 ];
 
-const HEADLINE_LINES = ["FAO Sài Gòn", "Chuyên cho thuê máy ảnh HCM"];
-const BRANDS = ["Canon", "Fuji", "Sony", "Ricoh", "DJI"];
-const HERO_EASE = [0.16, 1, 0.3, 1];
+/* Most-rented models with clean cut-outs. `list` is only the fallback until live prices load. */
+const BEST = [
+  { key: "R50", name: "Canon R50", list: 210000 },
+  { key: "M10", name: "Canon M10", list: 140000 },
+  { key: "G7X", name: "Canon G7X", list: 200000 },
+  { key: "IXY650", name: "Canon IXY 650", list: 180000 },
+  { key: "G7X3", name: "Canon G7X Mark III", list: 250000 },
+  { key: "XT100", name: "Fujifilm XT100", list: 200000 },
+  { key: "XA5", name: "Fujifilm X-A5", list: 160000 },
+  { key: "XT20", name: "Fujifilm XT20", list: 230000 },
+];
 
-const HIGHLIGHTS = [
-  {
-    icon: "/home/fao-emoji-student.png",
-    title: "Chỉ cần CCCD hoặc VNeID",
-    note: "Shop không giữ giấy tờ gốc",
-  },
-  {
-    icon: "/home/fao-step-pay.png",
-    title: "Cọc 0đ cho HSSV",
-    note: "Hoặc cọc bằng laptop, iPad, điện thoại",
-  },
-  {
-    icon: "/home/fao-step-camera.png",
-    title: "Cho mượn thêm phụ kiện",
-    note: "Hắt sáng, sạc dự phòng, quạt điện cầm tay",
-  },
+const BRANDS = ["Canon", "Fujifilm", "Sony", "Ricoh", "DJI", "Insta360"];
+
+const OFFERS = [
+  { big: "20", unit: "%", title: "Giảm giá thuê T2 – T6", note: "Áp dụng thứ hai đến thứ sáu, đặt trực tiếp trên web." },
+  { big: "0", unit: "đ", title: "Cọc 0đ cho HSSV", note: "Còn đi học tại TP.HCM, mang thẻ HSSV kèm lịch học và CCCD." },
+  { big: "3", unit: "", title: "Phụ kiện miễn phí", note: "Sạc dự phòng, hắt sáng, quạt mini cho mọi đơn thuê." },
+];
+
+const PROMISES = [
+  { title: "Chỉ cần CCCD hoặc VNeID", note: "Shop không giữ giấy tờ gốc của bạn." },
+  { title: "Set màu sẵn theo ý bạn", note: "Tông hot trend hoặc đúng màu bạn muốn, chưa ưng thì gọi video chỉnh cùng shop." },
+  { title: "Hướng dẫn tận tay", note: "Nhân viên chỉ từng thao tác lúc nhận máy, vướng gì nhắn là được hỗ trợ." },
+];
+
+const STEPS = [
+  { title: "Chọn máy ưng ý", note: "Xem lịch trống và giá từng ngày." },
+  { title: "Điền thông tin", note: "Ngày thuê, giờ nhận và hình thức thuê." },
+  { title: "Thanh toán trên web", note: "Có ngay mã đơn hàng xác nhận." },
+  { title: "Đến shop nhận máy", note: "Hoặc shop hỗ trợ ship dưới 10km." },
 ];
 
 const FAQS = [
@@ -66,339 +70,268 @@ const FAQS = [
   },
 ];
 
-function HeroRise({ children, className = "", delay = 0 }) {
-  const reduce = useReducedMotion();
-  return (
-    <motion.div
-      className={className}
-      initial={reduce ? false : { opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, delay, ease: HERO_EASE }}
-    >
-      {children}
-    </motion.div>
-  );
+const vnd = (v) => `${Math.round(v).toLocaleString("vi-VN")}đ`;
+const pad = (i) => String(i + 1).padStart(2, "0");
+
+/** Live list price per model (lowest unit) + how many camera models are on the menu. Never exposes unit counts. */
+function useHomeCatalog() {
+  const [state, setState] = useState({ prices: {}, models: 43 });
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .get("v1/devices", {
+        params: { type: "DEVICE", includeFeedbackImages: false },
+        timeout: CATALOG_API_TIMEOUT_MS,
+      })
+      .then((res) => {
+        const prices = {};
+        for (const d of normalizeDevicesListResponse(res.data)) {
+          const key = d?.modelKey;
+          const p = Number(d?.priceOneDay) || 0;
+          if (!key || !p) continue;
+          if (!prices[key] || p < prices[key]) prices[key] = p;
+        }
+        const models = Object.keys(prices).filter((k) => TONAL_CARDS[k] && !TONAL_CARDS[k].lens).length;
+        if (!cancelled) setState({ prices, models: models || 43 });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return state;
 }
 
-function Reveal({ children, className = "", delay = 0 }) {
-  const reduce = useReducedMotion();
+function Header() {
   return (
-    <motion.div
-      className={className}
-      initial={reduce ? false : { opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.22 }}
-      transition={{ duration: 0.55, delay, ease: [0.16, 1, 0.3, 1] }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-function HomeHeader() {
-  return (
-    <header className="sticky top-0 z-50 border-b border-[var(--home-line)] bg-white/88 backdrop-blur-lg">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="flex shrink-0 items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--home-accent)] text-white shadow-[0_8px_18px_-10px_rgb(199,54,122)]">
-            <CameraIcon className="h-5 w-5" aria-hidden />
-          </span>
-          <span className="text-[13px] font-extrabold tracking-[0.12em] text-[var(--home-ink)]">
-            FAO.CAMERA
-          </span>
+    <header className="fh-header">
+      <div className="fh-wrap">
+        <Link to="/" className="fh-mark" aria-label="FAO Sài Gòn">
+          <b>fao</b>
+          <i>SÀI GÒN</i>
         </Link>
-
-        <nav
-          className="hidden items-center gap-0.5 lg:flex"
-          aria-label="Điều hướng chính"
-        >
-          {NAV.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className="rounded-full px-3 py-2 text-sm font-semibold text-[var(--home-muted)] transition hover:bg-[#fde8f0] hover:text-[var(--home-accent)]"
-            >
-              {item.label}
-            </Link>
-          ))}
+        <nav className="fh-nav" aria-label="Điều hướng chính">
+          {NAV.map((n) =>
+            n.to ? (
+              <Link key={n.label} to={n.to}>
+                {n.label}
+              </Link>
+            ) : (
+              <a key={n.label} href={n.href}>
+                {n.label}
+              </a>
+            )
+          )}
         </nav>
-
-        <a
-          href={MESSENGER_LINK}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="home-cta min-h-10 px-4 text-sm"
-        >
-          Tư vấn ngay
-        </a>
+        <Link to="/catalog" className="fh-btn">
+          Đặt lịch
+        </Link>
       </div>
     </header>
   );
 }
 
-function HomeHero() {
-  const reduce = useReducedMotion();
-
+function Hero({ prices, models }) {
+  const list = prices.R50 || BEST[0].list;
   return (
-    <section className="home-hero-wash relative">
-      <div className="mx-auto max-w-[1200px] px-4 pt-9 pb-11 sm:px-6 lg:px-8 lg:pt-14 lg:pb-14">
-        <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
-          <div className="lg:col-span-6">
-            <HeroRise>
-              <p className="home-hero-brands">
-                {BRANDS.map((brand) => (
-                  <span key={brand}>{brand}</span>
-                ))}
-              </p>
-            </HeroRise>
-
-            <HeroRise delay={0.08}>
-              <h1 className="home-hero-title">
-                <span className="home-hero-title-main">
-                  {HEADLINE_LINES[0]}
-                </span>
-                <span className="home-hero-title-sub">{HEADLINE_LINES[1]}</span>
-              </h1>
-            </HeroRise>
-
-            <HeroRise delay={0.16}>
-              <p className="home-hero-lead">
-                Xem lịch trống từng ngày, cọc online là máy được giữ tên bạn.
-                Nhận tại Phú Nhuận hoặc Thủ Đức.
-              </p>
-            </HeroRise>
-
-            <HeroRise
-              delay={0.24}
-              className="mt-8 flex flex-wrap items-center gap-3"
-            >
-              <Link to="/catalog" className="home-cta home-cta-glow">
-                Check lịch trống
-                <ChevronRightIcon className="h-4 w-4" aria-hidden />
-              </Link>
-              <a href="#uu-dai" className="home-cta-ghost">
-                Xem ưu đãi
-              </a>
-            </HeroRise>
-          </div>
-
-          <motion.div
-            className="lg:col-span-6"
-            initial={reduce ? false : { opacity: 0, scale: 1.04 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.85, ease: HERO_EASE }}
-          >
-            <figure className="home-hero-media">
-              <img
-                src="/home/fao-hero-lifestyle.jpg"
-                alt="Bạn trẻ cầm máy Fujifilm, phong cách FAO Sài Gòn"
-                className="home-hero-photo"
-                width={900}
-                height={1200}
-                fetchPriority="high"
-              />
-            </figure>
-          </motion.div>
-        </div>
-
-        <HeroRise delay={0.32} className="mt-9 lg:mt-12">
-          <ul className="home-hero-perks" aria-label="Ưu đãi khi thuê tại FAO">
-            {HIGHLIGHTS.map((item) => (
-              <li key={item.title}>
-                <img
-                  src={item.icon}
-                  alt=""
-                  width={48}
-                  height={48}
-                  loading="lazy"
-                />
-                <div>
-                  <p className="home-perk-title">{item.title}</p>
-                  <p className="home-perk-note">{item.note}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </HeroRise>
-      </div>
-    </section>
-  );
-}
-
-function HomeProcess() {
-  const steps = [
-    {
-      icon: MagnifyingGlassIcon,
-      title: "Chọn máy ảnh ưng ý",
-      body: "Chọn máy ảnh phù hợp với mọi nhu cầu.",
-    },
-    {
-      icon: PencilSquareIcon,
-      title: "Điền form",
-      body: "Nhập thông tin, ngày thuê và chọn hình thức thuê.",
-    },
-    {
-      icon: QrCodeIcon,
-      title: "Thanh toán nhanh website",
-      body: "Có ngay mã đơn hàng xác nhận.",
-    },
-    {
-      icon: CameraIcon,
-      title: "Đến shop nhận máy",
-      body: "Hoặc shop hỗ trợ ship dưới 10km.",
-    },
-  ];
-
-  return (
-    <section id="huong-dan" className="home-botanical scroll-mt-20">
-      <div className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-        <Reveal>
-          <h2 className="max-w-[18ch] text-3xl font-extrabold tracking-tight text-[var(--home-ink)] sm:text-4xl">
-            Quy trình thuê máy
-          </h2>
-        </Reveal>
-
-        <div className="relative mt-10">
-          <div
-            className="home-process-line pointer-events-none absolute top-8 right-8 left-8 hidden h-px lg:block"
-            aria-hidden
-          />
-          <ol className="home-step-list grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {steps.map((step, index) => {
-              const Icon = step.icon;
-              return (
-                <Reveal key={step.title} delay={index * 0.06}>
-                  <li className="home-step relative flex items-start gap-4 lg:block">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[var(--home-accent)] bg-white text-[var(--home-accent)] lg:h-16 lg:w-16">
-                      <Icon className="h-6 w-6 lg:h-7 lg:w-7" aria-hidden />
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-base font-bold text-[var(--home-ink)] lg:mt-4 lg:text-lg">
-                        {step.title}
-                      </h3>
-                      <p className="mt-1 max-w-[32ch] text-sm leading-relaxed text-[var(--home-muted)] lg:max-w-[28ch]">
-                        {step.body}
-                      </p>
-                    </div>
-                  </li>
-                </Reveal>
-              );
-            })}
-          </ol>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-const OFFERS = [
-  {
-    title: "Giảm 20% giá thuê",
-    note: "Áp dụng thứ hai đến thứ sáu, đặt trực tiếp trên web.",
-  },
-  {
-    title: "Cọc 0đ cho học sinh, sinh viên",
-    note: "Còn đi học tại TP.HCM, mang thẻ HSSV kèm lịch học và CCCD.",
-  },
-  {
-    title: "Free 3 phụ kiện",
-    note: "Sạc dự phòng, hắt sáng, quạt mini, miễn phí cho mọi đơn thuê.",
-  },
-];
-
-function HomeFaq() {
-  return (
-    <section id="hoi-dap" className="home-faq scroll-mt-20">
-      <div className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-        <Reveal>
-          <h2 className="home-section-title">Khách hay hỏi trước khi thuê</h2>
-        </Reveal>
-
-        <dl className="home-faq-list mt-9">
-          {FAQS.map((item, index) => (
-            <Reveal key={item.q} delay={index * 0.05}>
-              <div className="home-faq-row">
-                <dt className="home-faq-q">{item.q}</dt>
-                <dd className="home-faq-a">{item.a}</dd>
-              </div>
-            </Reveal>
-          ))}
-        </dl>
-
-        <Reveal className="mt-9">
-          <Link to="/feedback" className="home-link-arrow">
-            Xem ảnh khách chụp thật
-            <ChevronRightIcon className="h-4 w-4" aria-hidden />
-          </Link>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-function HomeOffers() {
-  return (
-    <section id="uu-dai" className="home-camera-dots scroll-mt-20">
-      <div className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-          <Reveal className="lg:col-span-5">
-            <Link
-              to="/catalog"
-              className="home-offer-poster mx-auto block max-w-[400px] lg:max-w-none"
-            >
-              <img
-                src="/home/fao-offer-poster.jpg"
-                alt="Thuê máy ảnh FAO Sài Gòn giảm 20% thứ hai đến thứ sáu. Cọc 0đ cho HSSV còn học tại TP.HCM. Pocket 3 144k, Canon R50 168k, Canon G7X 160k, Fuji X-T30 280k."
-                className="home-offer-poster-img"
-                width={819}
-                height={1024}
-              />
+    <section className="fh-hero">
+      <div className="fh-hero-l">
+        <div>
+          <div className="fh-kick">Cho thuê máy ảnh · TP.HCM</div>
+          <h1>
+            <span className="fh-nw">Thuê máy ảnh</span> <span className="fh-serif">ở Sài Gòn.</span>
+          </h1>
+          <p className="fh-lead">
+            <span>Xem lịch trống từng ngày, cọc online là máy được giữ tên bạn.</span>{" "}
+            <span>Nhận máy tại Phú Nhuận hoặc Thủ Đức.</span>
+          </p>
+          <div className="fh-cta">
+            <Link to="/catalog" className="fh-btn">
+              Xem menu <span aria-hidden>→</span>
             </Link>
-          </Reveal>
+            <a href="#uu-dai" className="fh-link">
+              Xem ưu đãi
+            </a>
+          </div>
+        </div>
+        <div className="fh-facts">
+          <div>
+            <b>{models}</b>
+            <span>
+              dòng máy ảnh
+              <br />& máy quay vlog
+            </span>
+          </div>
+          <div>
+            <b>1.012</b>
+            <span>
+              đánh giá 5★
+              <br />
+              trên Google Maps
+            </span>
+          </div>
+          <div>
+            <b>9–22H</b>
+            <span>
+              mở cửa mỗi ngày
+              <br />
+              tại 2 chi nhánh
+            </span>
+          </div>
+        </div>
+      </div>
+      <Link to="/catalog" className="fh-hero-r" aria-label="Xem Canon R50 trong menu">
+        <div className="fh-tag fh-kick">Được thuê nhiều nhất</div>
+        <div className="fh-word fh-oswald" aria-hidden>
+          R50
+        </div>
+        <img src="/cutouts/R50-hero.webp" alt="Canon R50" fetchPriority="high" />
+        <div className="fh-hero-card">
+          <div>
+            <div className="n">Canon R50</div>
+            <div className="m">Giá thuê T2–T6</div>
+          </div>
+          <div className="fh-price">
+            <b>{vnd(list * WEEKDAY)}</b>
+            <s>{vnd(list)}</s>
+          </div>
+        </div>
+      </Link>
+    </section>
+  );
+}
 
-          <div className="lg:col-span-7">
-            <Reveal>
-              <h2 className="home-section-title">Ưu đãi hot</h2>
-              <p className="home-offer-lead">
-                Ba ưu đãi bên dưới áp dụng cho đơn đặt qua website. Xem lịch
-                trống và giá từng ngày rồi chốt, không phải chờ báo giá.
-              </p>
-            </Reveal>
+function Brands() {
+  const row = [...BRANDS, ...BRANDS, ...BRANDS, ...BRANDS];
+  return (
+    <div className="fh-brands" aria-hidden>
+      <div>
+        {row.map((b, i) => (
+          <span key={i}>{b}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
 
-            <Reveal className="mt-7">
-              <ul className="home-offer-list">
-                {OFFERS.map((offer) => (
-                  <li key={offer.title}>
-                    <CheckCircleIcon
-                      className="home-offer-check h-6 w-6 shrink-0"
-                      aria-hidden
+function BestSellers({ prices, models }) {
+  return (
+    <section className="fh-sec" id="may">
+      <div className="fh-wrap">
+        <div className="fh-sh">
+          <div>
+            <div className="fh-kick">Máy được thuê nhiều nhất</div>
+            <h2>
+              Chọn máy, <span className="fh-serif">không cần chờ báo giá.</span>
+            </h2>
+          </div>
+          <Link to="/catalog" className="fh-link">
+            Xem cả {models} dòng máy →
+          </Link>
+        </div>
+        <div className="fh-grid">
+          {BEST.map((m) => {
+            const art = TONAL_CARDS[m.key] || {};
+            const word = art.word || m.key;
+            const list = prices[m.key] || m.list;
+            return (
+              <Link key={m.key} to="/catalog" className="fh-c" style={{ "--bg": art.bg, color: art.ink }}>
+                <div className="vis">
+                  <div className="nm">{m.name}</div>
+                  <div
+                    className="w fh-oswald"
+                    style={{ fontSize: `${Math.min(46, 150 / Math.max(2, word.length))}cqw` }}
+                    aria-hidden
+                  >
+                    {word}
+                  </div>
+                  {art.cut && (
+                    <img
+                      src={art.cut}
+                      alt={m.name}
+                      loading="lazy"
+                      style={art.w ? { width: `${art.w}cqw`, left: `${(100 - art.w) / 2}cqw`, height: "auto" } : undefined}
                     />
-                    <div>
-                      <p className="home-offer-title">{offer.title}</p>
-                      <p className="home-offer-note">{offer.note}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
+                  )}
+                </div>
+                <div className="ft">
+                  <div>
+                    <b>{vnd(list * WEEKDAY)}</b>
+                    <s>{vnd(list)}</s>
+                  </div>
+                  <div className="u">T2–T6</div>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
 
-            <Reveal className="mt-7">
-              <p className="home-offer-prices">
-                Giá sau giảm: DJI Pocket 3 còn 144.000đ, Canon G7X 160.000đ,
-                Canon R50 168.000đ, Fujifilm X-T30 280.000đ mỗi ngày, cùng hơn
-                100 dòng máy khác.
-              </p>
-              <div className="mt-6">
-                <Link to="/catalog" className="home-cta home-cta-glow">
-                  Check lịch trống
-                  <ChevronRightIcon className="h-5 w-5" aria-hidden />
-                </Link>
+function Offers() {
+  return (
+    <section className="fh-sec fh-offers" id="uu-dai">
+      <div className="fh-wrap">
+        <div className="fh-sh">
+          <div>
+            <div className="fh-kick">Ưu đãi khi đặt trên web</div>
+            <h2>
+              Ba lý do <span className="fh-serif">để đặt hôm nay.</span>
+            </h2>
+          </div>
+          <p>Áp dụng tự động, không cần nhập mã.</p>
+        </div>
+        <div className="fh-ol">
+          {OFFERS.map((o) => (
+            <div key={o.title}>
+              <div className="big fh-oswald">
+                {o.big}
+                {o.unit && <small>{o.unit}</small>}
               </div>
-              <p className="home-offer-fine">
-                Cuối tuần và mùa cao điểm máy hết sớm, đặt trước để giữ đúng
-                ngày bạn cần.
-              </p>
-            </Reveal>
+              <h3>{o.title}</h3>
+              <p>{o.note}</p>
+            </div>
+          ))}
+        </div>
+        <Link to="/catalog" className="fh-btn">
+          Xem menu <span aria-hidden>→</span>
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function Proof() {
+  return (
+    <section className="fh-sec">
+      <div className="fh-wrap fh-proof">
+        <div>
+          <div className="fh-kick">Google Maps · FAO Sài Gòn Phú Nhuận</div>
+          <div className="num fh-oswald">1.012</div>
+          <div className="fh-stars">
+            <b aria-hidden>★★★★★</b>
+            <span>đánh giá 5,0 từ khách đã thuê</span>
+          </div>
+        </div>
+        <div>
+          <div className="fh-kick">Khi bạn thuê ở FAO</div>
+          <div className="fh-pl">
+            {PROMISES.map((p, i) => (
+              <div key={p.title}>
+                <i>{pad(i)}</i>
+                <div>
+                  <h3>{p.title}</h3>
+                  <p>{p.note}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div style={{ marginTop: 32 }}>
+            <Link to="/feedback" className="fh-link">
+              Xem ảnh khách chụp thật →
+            </Link>
           </div>
         </div>
       </div>
@@ -406,123 +339,139 @@ function HomeOffers() {
   );
 }
 
-function HomeFooter() {
-  const branches = [BRANCHES.PHU_NHUAN, BRANCHES.Q9];
-
+function Steps() {
   return (
-    <footer className="border-t border-[var(--home-line)] bg-white pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10">
-      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8">
-        <div className="lg:col-span-5">
-          <Link to="/" className="inline-flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--home-accent)] text-white">
-              <CameraIcon className="h-5 w-5" aria-hidden />
-            </span>
-            <span className="text-[13px] font-extrabold tracking-[0.12em]">
-              FAO.CAMERA
-            </span>
-          </Link>
-          <ul className="mt-5 space-y-3 text-sm text-[var(--home-muted)]">
-            {branches.map((branch) => (
-              <li key={branch.id}>
-                <a
-                  href={branch.mapUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-start gap-2 hover:text-[var(--home-accent)]"
-                >
-                  <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                  <span>{branch.fullAddress}</span>
-                </a>
-              </li>
-            ))}
-            <li>
-              <a
-                href={`tel:${PHONE_NUMBER}`}
-                className="inline-flex items-center gap-2 hover:text-[var(--home-accent)]"
-              >
-                <PhoneIcon className="h-4 w-4" aria-hidden />
-                {PHONE_DISPLAY}
-              </a>
-            </li>
-          </ul>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <a
-              href={SOCIAL_LINKS.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full px-3 py-2 text-sm font-semibold text-[var(--home-ink)] ring-1 ring-[var(--home-line)] hover:bg-[#fde8f0]"
-            >
+    <section className="fh-sec" id="huong-dan" style={{ paddingTop: 0 }}>
+      <div className="fh-wrap">
+        <div className="fh-sh">
+          <div>
+            <div className="fh-kick">Quy trình</div>
+            <h2>
+              Bốn bước, <span className="fh-serif">máy đã giữ tên bạn.</span>
+            </h2>
+          </div>
+        </div>
+        <div className="fh-steps">
+          {STEPS.map((s, i) => (
+            <div key={s.title}>
+              <div className="n">{pad(i)}</div>
+              <h3>{s.title}</h3>
+              <p>{s.note}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Faq() {
+  return (
+    <section className="fh-sec fh-faq">
+      <div className="fh-wrap">
+        <div className="fh-sh">
+          <div>
+            <div className="fh-kick">Hỏi đáp</div>
+            <h2>
+              Khách hay hỏi <span className="fh-serif">trước khi thuê.</span>
+            </h2>
+          </div>
+        </div>
+        <div className="fh-fq">
+          {FAQS.map((f, i) => (
+            <details key={f.q} open={i === 0}>
+              <summary>
+                <i>{pad(i)}</i>
+                {f.q}
+              </summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+        <Link to="/feedback" className="fh-link">
+          Ảnh feedback &amp; hướng dẫn sử dụng →
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function Branches() {
+  const list = [
+    { b: BRANCHES.PHU_NHUAN, label: "Phú Nhuận" },
+    { b: BRANCHES.Q9, label: "Thủ Đức" },
+  ];
+  return (
+    <section className="fh-sec" id="chi-nhanh">
+      <div className="fh-wrap">
+        <div className="fh-sh">
+          <div>
+            <div className="fh-kick">Chi nhánh</div>
+            <h2>
+              Hai điểm nhận máy, <span className="fh-serif">mở 9h – 22h.</span>
+            </h2>
+          </div>
+        </div>
+        <div className="fh-br">
+          {list.map(({ b, label }, i) => (
+            <a key={b.id} href={b.mapUrl} target="_blank" rel="noopener noreferrer">
+              <div className="fh-kick">Chi nhánh {pad(i)}</div>
+              <h3>{label}</h3>
+              <p>{b.fullAddress.replace(/, TP\.HCM$/, "")}</p>
+              <div className="meta">
+                <span>{b.phoneDisplay}</span>
+                <span>Chỉ đường →</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="fh-footer">
+      <div className="fh-wrap">
+        <div className="top">
+          <div>
+            <b>FAO Sài Gòn</b>
+            <p style={{ maxWidth: "34ch" }}>
+              Cho thuê máy ảnh, máy quay vlog và phụ kiện tại TP.HCM. Đặt lịch online, lịch trống realtime.
+            </p>
+          </div>
+          <div>
+            <b>Menu</b>
+            <Link to="/catalog">Xem menu</Link>
+            <Link to="/feedback">Ảnh feedback &amp; HDSD</Link>
+            <Link to="/my-bookings">Đơn hàng</Link>
+          </div>
+          <div>
+            <b>Chính sách</b>
+            <Link to="/quy-dinh-thue-may">Quy định thuê máy</Link>
+            <Link to="/hop-dong-thue-chuan">Hợp đồng mẫu</Link>
+            <Link to={PRIVACY_POLICY_PATH}>Bảo mật</Link>
+          </div>
+          <div>
+            <b>Theo dõi</b>
+            <a href={SOCIAL_LINKS.instagram} target="_blank" rel="noopener noreferrer">
               Instagram
             </a>
-            <a
-              href={SOCIAL_LINKS.facebook}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full px-3 py-2 text-sm font-semibold text-[var(--home-ink)] ring-1 ring-[var(--home-line)] hover:bg-[#fde8f0]"
-            >
+            <a href={SOCIAL_LINKS.facebook} target="_blank" rel="noopener noreferrer">
               Facebook
             </a>
-            <a
-              href={BRANCHES.PHU_NHUAN.mapUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full px-3 py-2 text-sm font-semibold text-[var(--home-ink)] ring-1 ring-[var(--home-line)] hover:bg-[#fde8f0]"
-            >
+            <a href={BRANCHES.PHU_NHUAN.mapUrl} target="_blank" rel="noopener noreferrer">
               Google Maps
             </a>
           </div>
         </div>
-
-        <div className="lg:col-span-3">
-          <p className="text-sm font-bold text-[var(--home-ink)]">Menu</p>
-          <ul className="mt-4 space-y-2 text-sm">
-            <li>
-              <Link to="/" className="text-[var(--home-muted)] hover:text-[var(--home-accent)]">
-                Trang chủ
-              </Link>
-            </li>
-            <li>
-              <Link to="/catalog" className="text-[var(--home-muted)] hover:text-[var(--home-accent)]">
-                Check lịch trống
-              </Link>
-            </li>
-            <li>
-              <Link to="/feedback" className="text-[var(--home-muted)] hover:text-[var(--home-accent)]">
-                Ảnh feedback & hướng dẫn
-              </Link>
-            </li>
-          </ul>
+        <div className="fh-giant" aria-hidden>
+          fao<span>Sài Gòn</span>
         </div>
-
-        <div className="lg:col-span-4">
-          <p className="text-sm font-bold text-[var(--home-ink)]">Chính sách</p>
-          <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-            <li>
-              <a href="#huong-dan" className="text-[var(--home-muted)] hover:text-[var(--home-accent)]">
-                Quy trình
-              </a>
-            </li>
-            <li>
-              <Link to="/quy-dinh-thue-may" className="text-[var(--home-muted)] hover:text-[var(--home-accent)]">
-                Quy định thuê máy
-              </Link>
-            </li>
-            <li>
-              <Link to="/hop-dong-thue-chuan" className="text-[var(--home-muted)] hover:text-[var(--home-accent)]">
-                Hợp đồng mẫu
-              </Link>
-            </li>
-            <li>
-              <a href="#uu-dai" className="text-[var(--home-muted)] hover:text-[var(--home-accent)]">
-                Quyền lợi
-              </a>
-            </li>
-            <li>
-              <Link to={PRIVACY_POLICY_PATH} className="text-[var(--home-muted)] hover:text-[var(--home-accent)]">
-                Bảo mật
-              </Link>
-            </li>
-          </ul>
+        <div className="bot">
+          <span>© {new Date().getFullYear()} FAO Sài Gòn</span>
+          <span>{PHONE_DISPLAY}</span>
         </div>
       </div>
     </footer>
@@ -530,20 +479,25 @@ function HomeFooter() {
 }
 
 export default function HomePage() {
+  const data = useHomeCatalog();
   return (
-    <div className="home-landing min-h-[100dvh] overflow-x-hidden">
-      <a href="#home-main" className="home-skip">
+    <div className="fh min-h-[100dvh]">
+      <a href="#home-main" className="fh-skip">
         Bỏ qua điều hướng
       </a>
-      <HomeHeader />
+      <Header />
       <BookingPromoBanners />
       <main id="home-main">
-        <HomeHero />
-        <HomeProcess />
-        <HomeFaq />
-        <HomeOffers />
+        <Hero {...data} />
+        <Brands />
+        <BestSellers {...data} />
+        <Offers />
+        <Proof />
+        <Steps />
+        <Faq />
+        <Branches />
       </main>
-      <HomeFooter />
+      <Footer />
       <SlideNav mobileOnly />
     </div>
   );
