@@ -2396,45 +2396,53 @@ export default function DeviceCatalogPage() {
     });
   }, []);
 
-  /** Copy theo dòng: mỗi tab danh mục CMS → các máy còn trống của dòng đó tại chi nhánh. */
+  /**
+   * Copy theo dòng — same structure as the two-level menu: one row per brand group, one chip per
+   * sub-group (Tất cả · Daily · IXY …) with the models still free at this branch.
+   */
   const staffShareCategoryGroups = useMemo(() => {
     if (!isStaffUser || !availabilityConfirmed) return [];
     const MAX_PER_GROUP = 8;
     const groups = [];
-    for (const cat of mergedCategories) {
-      if (!cat.apiCategoryId) continue;
-      const rows = filterAndSortCatalogRows(processedDevicesLocalBranch, {
-        ...catalogFilterOpts,
-        selectedCategory: cat.key,
-        searchQuery: "",
-        priceRange: "all",
-      });
-      const items = rows
-        .filter(
-          (d) => d.isAvailable && !d.availabilityUnknown && !d.blockedBeforeRelease,
-        )
-        .map((d) => ({ device: d, pricing: getDevicePricing(d) }))
-        .filter((c) => (c.pricing?.discounted ?? 0) > 0)
-        .slice(0, MAX_PER_GROUP)
-        .map(({ device, pricing }) => ({
-          modelKey: device.modelKey,
-          label: device.displayName || device.name,
-          original: pricing.original,
-          discounted: pricing.discounted,
-        }));
-      if (!items.length) continue;
-      const apiCat = apiCategories.find((c) => c.id === cat.apiCategoryId);
-      groups.push({
-        key: cat.key,
-        label: (apiCat?.name || cat.label || "").trim(),
-        items,
-      });
+    for (const g of catalogMenuGroups) {
+      const apiCat = apiCategories.find((c) => `cat_${c.id}` === g.key);
+      const brand = (apiCat?.name || g.label || "").trim();
+      for (const sub of g.subs) {
+        const rows = filterAndSortCatalogRows(processedDevicesLocalBranch, {
+          ...catalogFilterOpts,
+          selectedCategory: sub.key,
+          searchQuery: "",
+          priceRange: "all",
+        });
+        const items = rows
+          .filter(
+            (d) => d.isAvailable && !d.availabilityUnknown && !d.blockedBeforeRelease,
+          )
+          .map((d) => ({ device: d, pricing: getDevicePricing(d) }))
+          .filter((c) => (c.pricing?.discounted ?? 0) > 0)
+          .slice(0, MAX_PER_GROUP)
+          .map(({ device, pricing }) => ({
+            modelKey: device.modelKey,
+            label: device.displayName || device.name,
+            original: pricing.original,
+            discounted: pricing.discounted,
+          }));
+        if (!items.length) continue;
+        const isAll = sub.label === "Tất cả";
+        // Wording used in the message: "Dạ em gửi các máy {label} còn trống ạ."
+        const label = isAll
+          ? brand
+          : /^(dji|insta)/i.test(sub.label)
+            ? sub.label
+            : `${brand} ${sub.label}`;
+        groups.push({ key: sub.key, brandKey: g.key, brand, short: sub.label, label, items });
+      }
     }
     return groups;
   }, [
     isStaffUser,
     availabilityConfirmed,
-    mergedCategories,
+    catalogMenuGroups,
     processedDevicesLocalBranch,
     catalogFilterOpts,
     getDevicePricing,

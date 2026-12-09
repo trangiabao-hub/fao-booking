@@ -84,6 +84,32 @@ export default function CatalogStaffShareActions({
 
   const [copiedGroupKey, setCopiedGroupKey] = useState(null);
 
+  /** Chips grouped per brand row (Canon: Tất cả · Daily · …). */
+  const brandRows = useMemo(() => {
+    const rows = [];
+    for (const g of categoryGroups) {
+      const key = g.brandKey || g.key;
+      let row = rows.find((r) => r.key === key);
+      if (!row) {
+        row = { key, brand: g.brand || g.label, items: [] };
+        rows.push(row);
+      }
+      row.items.push(g);
+    }
+    // Brands with a single chip (Sony, Ricoh, …) share one "Khác" row, chip named after the brand.
+    const multi = rows.filter((r) => r.items.length > 1);
+    const singles = rows.filter((r) => r.items.length === 1);
+    if (singles.length > 1) {
+      multi.push({
+        key: "__other",
+        brand: "Khác",
+        items: singles.map((r) => ({ ...r.items[0], short: r.brand })),
+      });
+      return multi;
+    }
+    return rows;
+  }, [categoryGroups]);
+
   const handleCopyCategory = useCallback(
     async (group) => {
       const url = await shortenCached(
@@ -209,35 +235,46 @@ export default function CatalogStaffShareActions({
           <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#888]">
             Copy theo dòng
           </p>
-          <div className="flex flex-wrap gap-1.5">
-            {categoryGroups.map((g) => {
-              const copied = copiedGroupKey === g.key;
-              return (
-                <button
-                  key={g.key}
-                  type="button"
-                  onClick={() => handleCopyCategory(g)}
-                  disabled={shortening}
-                  className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-bold transition-colors active:scale-[0.98] disabled:opacity-60 ${
-                    copied
-                      ? "border-emerald-300 bg-emerald-50 text-emerald-700"
-                      : "border-[#EADCE3] bg-white text-[#444] hover:border-[#E85C9C]/50 hover:bg-[#FFF5FA]"
-                  }`}
-                >
-                  {copied ? (
-                    <Check size={13} className="shrink-0" />
-                  ) : (
-                    <MessageSquare size={13} className="shrink-0 text-[#E85C9C]" />
-                  )}
-                  {g.label}
-                  <span
-                    className={`tabular-nums ${copied ? "text-emerald-600" : "text-[#aaa]"}`}
-                  >
-                    {copied ? "Đã copy" : g.items.length}
-                  </span>
-                </button>
-              );
-            })}
+          {/* One row per brand (same order as the catalogue menu), chips = its sub-groups. */}
+          <div className="flex flex-col divide-y divide-[#F1E6EB] rounded-xl border border-[#EADCE3] bg-white">
+            {brandRows.map((row) => (
+              <div key={row.key} className="flex flex-col gap-1.5 px-3 py-2 sm:flex-row sm:items-center sm:gap-3">
+                <span className="w-24 shrink-0 text-[12px] font-extrabold uppercase tracking-wide text-[#2b2523]">
+                  {row.brand}
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {row.items.map((g) => {
+                    const copied = copiedGroupKey === g.key;
+                    return (
+                      <button
+                        key={g.key}
+                        type="button"
+                        onClick={() => handleCopyCategory(g)}
+                        disabled={shortening}
+                        title={`Copy tin nhắn các máy ${g.label} còn trống`}
+                        className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full border px-3 py-1 text-[12.5px] font-bold transition-colors active:scale-[0.98] disabled:opacity-60 ${
+                          copied
+                            ? "border-emerald-300 bg-emerald-50 text-emerald-700"
+                            : "border-[#E2D3DA] bg-white text-[#2b2523] hover:border-[#E85C9C]/60 hover:bg-[#FFF5FA]"
+                        }`}
+                      >
+                        {copied ? (
+                          <Check size={13} className="shrink-0" />
+                        ) : (
+                          <MessageSquare size={13} className="shrink-0 text-[#E85C9C]" />
+                        )}
+                        {g.short || g.label}
+                        <span
+                          className={`tabular-nums ${copied ? "text-emerald-600" : "text-[#9a8f8b]"}`}
+                        >
+                          {copied ? "Đã copy" : g.items.length}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       ) : null}
