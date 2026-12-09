@@ -68,7 +68,8 @@ import "react-datepicker/dist/react-datepicker.css";
 // Tonal card (local preview); classic card: ../../components/catalog/ChicCard
 import ChicCard from "../../components/catalog/TonalCard";
 import ChicCardSkeleton from "../../components/catalog/ChicCardSkeleton";
-import StylishTabs from "../../components/catalog/StylishTabs";
+import StylishTabs, { StylishSubTabs } from "../../components/catalog/StylishTabs";
+import { buildCatalogMenu } from "../../constants/catalogMenu";
 import FilterModal from "../../components/catalog/FilterModal";
 import AvailabilityGate from "../../components/catalog/AvailabilityGate";
 import CatalogCuratedScheduleBanner, {
@@ -1543,7 +1544,9 @@ export default function DeviceCatalogPage() {
         deviceIdOrder,
       };
     });
-    return [...BUILTIN_CATEGORIES, ...dynamic];
+    // Two-level menu sub-groups (Canon · Daily, …) are extra "virtual" tabs on top of the CMS ones.
+    const { virtualCategories } = buildCatalogMenu(dynamic);
+    return [...BUILTIN_CATEGORIES, ...dynamic, ...virtualCategories];
   }, [apiCategories, deviceByIdGlobal]);
 
   // Device IDs allowed on tab "Tất cả" / "Máy trống" (category có bật showOnAllPage)
@@ -1642,6 +1645,33 @@ export default function DeviceCatalogPage() {
       allowedOnAllDeviceIds,
       apiCategories.length,
     ],
+  );
+
+  /** Brand → sub-group menu; sub-groups with no model at this branch are hidden. */
+  const catalogMenuGroups = useMemo(() => {
+    const { groups } = buildCatalogMenu(mergedCategories.filter((c) => c.apiCategoryId));
+    return groups
+      .map((g) => ({
+        ...g,
+        subs: g.subs.filter(
+          (s) =>
+            filterAndSortCatalogRows(displayDevicesLocalBranch, {
+              ...catalogFilterOpts,
+              selectedCategory: s.key,
+              searchQuery: "",
+              priceRange: "all",
+            }).length > 0,
+        ),
+      }))
+      .filter((g) => g.subs.length > 0);
+  }, [mergedCategories, displayDevicesLocalBranch, catalogFilterOpts]);
+
+  const activeMenuGroup = useMemo(
+    () =>
+      catalogMenuGroups.find(
+        (g) => g.subs.some((s) => s.key === selectedCategory) || g.cmsKeys.has(selectedCategory),
+      ) || null,
+    [catalogMenuGroups, selectedCategory],
   );
 
   const filteredDevices = useMemo(() => {
@@ -2776,11 +2806,26 @@ export default function DeviceCatalogPage() {
 
         {/* Category Tabs — ẩn tab không có máy; ẩn hàng tab khi chỉ còn một tab */}
         {mergedCategories.length > 1 ? (
-          <StylishTabs
-            activeTab={selectedCategory}
-            setActiveTab={setSelectedCategory}
-            categories={mergedCategories}
-          />
+          <>
+            <StylishTabs
+              activeTab={activeMenuGroup?.key ?? selectedCategory}
+              setActiveTab={(key) => {
+                const group = catalogMenuGroups.find((g) => g.key === key);
+                setSelectedCategory(group ? group.subs[0].key : key);
+              }}
+              categories={[
+                ...BUILTIN_CATEGORIES,
+                ...catalogMenuGroups.map((g) => ({ key: g.key, label: g.label.toUpperCase() })),
+              ]}
+            />
+            {activeMenuGroup && activeMenuGroup.subs.length > 1 ? (
+              <StylishSubTabs
+                activeTab={selectedCategory}
+                setActiveTab={setSelectedCategory}
+                tabs={activeMenuGroup.subs}
+              />
+            ) : null}
+          </>
         ) : null}
 
         {hasModelListFilter &&

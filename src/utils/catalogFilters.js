@@ -20,6 +20,20 @@ export function compactSearchText(text = "") {
   return normalizeSearchText(text).replace(/\s+/g, "");
 }
 
+/** Does a processed catalogue row belong to a CMS category tab (explicit items, else brand fallback)? */
+export function rowMatchesCmsCategory(d, cat) {
+  const catDeviceIds = cat.deviceIds || new Set();
+  /** Chỉ fallback theo thương hiệu khi CMS chưa gán item nào — tránh tách Canon body / Len cùng brand bị trộn. */
+  const hasExplicitCategoryMembership =
+    (cat.groupKeysFromCategoryItems?.size ?? 0) > 0 || catDeviceIds.size > 0;
+  if (processedRowMatchesCategoryGroupKeys(d, cat.groupKeysFromCategoryItems)) return true;
+  for (const gid of d.groupDeviceIds || []) {
+    if (catDeviceIds.has(gid)) return true;
+  }
+  const brandHint = inferBrandHintFromCategoryLabel(cat.label || "");
+  return !hasExplicitCategoryMembership && !!brandHint && inferBrand(d.displayName) === brandHint;
+}
+
 export function filterAndSortCatalogRows(
   sourceList,
   {
@@ -53,33 +67,18 @@ export function filterAndSortCatalogRows(
   const activeCat = mergedCategories.find((c) => c.key === selectedCategory);
   if (selectedCategory === "available") {
     filtered = filtered.filter((d) => d.isAvailable || d.availabilityUnknown);
-  } else if (activeCat?.apiCategoryId) {
-    const catDeviceIds = activeCat.deviceIds;
-    const brandHint = inferBrandHintFromCategoryLabel(activeCat.label || "");
-    /** Chỉ fallback theo thương hiệu khi CMS chưa gán item nào — tránh tách Canon body / Len cùng brand bị trộn. */
-    const hasExplicitCategoryMembership =
-      (activeCat.groupKeysFromCategoryItems?.size ?? 0) > 0 ||
-      (catDeviceIds?.size ?? 0) > 0;
-
+  } else if (activeCat?.menuParts) {
+    // Two-level menu sub-group (constants/catalogMenu.js): union of CMS categories, narrowed by modelKey.
     filtered = filtered.filter((d) => {
-      if (
-        processedRowMatchesCategoryGroupKeys(
-          d,
-          activeCat.groupKeysFromCategoryItems,
-        )
-      )
-        return true;
-      for (const gid of d.groupDeviceIds) {
-        if (catDeviceIds.has(gid)) return true;
-      }
-      if (
-        !hasExplicitCategoryMembership &&
-        brandHint &&
-        inferBrand(d.displayName) === brandHint
-      )
-        return true;
-      return false;
+      if (!activeCat.menuParts.some((cat) => rowMatchesCmsCategory(d, cat))) return false;
+      if (activeCat.menuExcludeParts?.some((cat) => rowMatchesCmsCategory(d, cat))) return false;
+      const key = d.modelKey || "";
+      if (activeCat.menuKeys && !activeCat.menuKeys.has(key)) return false;
+      if (activeCat.menuExcludeKeys?.has(key)) return false;
+      return true;
     });
+  } else if (activeCat?.apiCategoryId) {
+    filtered = filtered.filter((d) => rowMatchesCmsCategory(d, activeCat));
   }
 
   const restrictAllTabs =
