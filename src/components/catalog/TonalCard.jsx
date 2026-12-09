@@ -25,6 +25,13 @@ const BRAND_WORDS = /^(canon|fujifilm|fuji|sony|ricoh|dji|insta360|samsung|nikon
 const vnd = (v) => `${Math.round(v || 0).toLocaleString("vi-VN")}đ`;
 
 function deriveWord(name = "") {
+  // Lenses: the focal length is the recognisable part ("LENS FUJINON XF 18-55MM" → "18-55").
+  if (/^\s*(lens|len)\b/i.test(name)) {
+    const zoom = name.match(/(\d{2,3})\s*-\s*(\d{2,3})\s*mm/i);
+    if (zoom) return `${zoom[1]}-${zoom[2]}`;
+    const prime = name.match(/(\d{2,3})\s*mm/i);
+    if (prime) return `${prime[1]}MM`;
+  }
   const first = name.replace(BRAND_WORDS, "").trim().split(/\s+/)[0] || name;
   return first.replace(/[^0-9A-Za-z]/g, "").toUpperCase().slice(0, 5);
 }
@@ -250,27 +257,29 @@ function TonalCardInner({
         </div>
 
         {/* Price + actions */}
-        <div className="mx-[7cqw] mt-auto flex items-center justify-between gap-3 border-t border-[color-mix(in_srgb,var(--ink)_18%,transparent)] py-[4.5cqw]">
+        {/* Narrow cards (2-up on phones): buttons always sit under the price, so long totals never
+            collide with them and every card in a row looks the same. Wide cards keep one line. */}
+        <div className="mx-[7cqw] mt-auto flex items-center justify-between gap-3 border-t border-[color-mix(in_srgb,var(--ink)_18%,transparent)] py-[4.5cqw] @max-[250px]:flex-col @max-[250px]:items-stretch @max-[250px]:gap-[3.5cqw]">
           <div className="min-w-0">
-            <div className="flex items-baseline gap-1 whitespace-nowrap">
-              <span
-                className="text-[max(17px,8.6cqw)] font-semibold leading-none tracking-[-0.045em]"
-                style={{ color: isSoldOut ? "#8a8a8a" : undefined }}
-              >
-                {vnd(discounted)}
-              </span>
-              {unitLabel ? (
-                <span className="text-[max(10px,3.6cqw)] font-medium opacity-60">{unitLabel}</span>
-              ) : null}
+            {/* Long multi-day totals (1.456.000đ) get a smaller size; the unit sits on the second
+                line so the price never runs into the action buttons. */}
+            <div
+              className={`whitespace-nowrap font-semibold leading-none tracking-[-0.045em] ${
+                vnd(discounted).length >= 10 ? "text-[max(15px,7cqw)]" : "text-[max(17px,8.6cqw)]"
+              }`}
+              style={{ color: isSoldOut ? "#8a8a8a" : undefined }}
+            >
+              {vnd(discounted)}
             </div>
-            {hasSaving ? (
-              <s className="mt-[0.8cqw] block text-[max(10px,3.8cqw)] leading-none opacity-45 decoration-1">
-                {vnd(original)}
-              </s>
+            {hasSaving || unitLabel ? (
+              <div className="mt-[0.8cqw] flex items-baseline gap-1.5 whitespace-nowrap text-[max(10px,3.8cqw)] leading-none">
+                {hasSaving ? <s className="opacity-45 decoration-1">{vnd(original)}</s> : null}
+                {unitLabel ? <span className="font-medium opacity-60">{unitLabel}</span> : null}
+              </div>
             ) : null}
           </div>
 
-          <div className="flex shrink-0 gap-1.5">
+          <div className="flex shrink-0 gap-1.5 @max-[250px]:self-end">
             {availabilityUnknown ? (
               <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#f0c3da] border-t-[#E85C9C]" />
             ) : showWaitlist ? null : canBook ? (
