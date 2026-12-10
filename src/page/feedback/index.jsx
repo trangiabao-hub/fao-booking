@@ -22,6 +22,8 @@ import {
 } from "../../utils/feedbackShareLink";
 import { normalizeDevicesListResponse } from "../../utils/deviceBranch";
 import deviceSeoSnapshot from "../../data/deviceSeoSnapshot.json";
+import StylishTabs from "../../components/catalog/StylishTabs";
+import { TONAL_CARDS } from "../../data/tonalCards";
 
 const FALLBACK_IMG =
   "https://placehold.co/1200x800/FFE4F0/E85C9C?text=Anh+khach+chup";
@@ -195,34 +197,43 @@ function formatFeedbackModelTitle(raw = "") {
     .join("");
 }
 
+const BRAND_CASE = {
+  canon: "Canon", fujifilm: "Fujifilm", fuji: "Fujifilm", sony: "Sony", dji: "DJI", ricoh: "Ricoh",
+  insta360: "Insta360", samsung: "Samsung", godox: "Godox", tamron: "Tamron", sigma: "Sigma",
+};
+const UPPER_WORDS = new Set(["eos", "ii", "iii", "iv", "rf", "ef", "xf", "xc", "is", "stm", "usm", "gr", "zv", "lm", "ois", "wr"]);
+
+/** Consistent display name: "Body CANON EOS R" → "Canon EOS R"; optional brand strip inside a brand tab. */
+function prettyModelName(raw = "", { stripBrand = false } = {}) {
+  let tokens = String(raw).trim().replace(/\s+/g, " ").split(" ").filter(Boolean);
+  if (tokens.length > 1 && /^body$/i.test(tokens[0])) tokens = tokens.slice(1);
+  let out = tokens.map((tok) => {
+    const low = tok.toLowerCase();
+    if (BRAND_CASE[low]) return BRAND_CASE[low];
+    if (/^\(\d+\)$/.test(tok)) return tok;
+    if (/^f\//i.test(tok)) return `f/${tok.slice(2)}`;
+    if (/\d/.test(tok)) return tok.toUpperCase().replace(/MM\b/g, "mm");
+    if (UPPER_WORDS.has(low)) return low.toUpperCase();
+    return low.charAt(0).toUpperCase() + low.slice(1);
+  });
+  if (stripBrand && out.length > 1 && Object.values(BRAND_CASE).includes(out[0])) out = out.slice(1);
+  return out.join(" ");
+}
+
+/** Staff-written blurb "Canon R50 Phù hợp: … Ưu điểm: - a - b" → { fit, pros[] } (null if not in that shape). */
+function parseModelBlurb(text = "") {
+  const s = String(text).replace(/\s+/g, " ").trim();
+  const fit = s.match(/Phù hợp:\s*(.*?)(?=Ưu điểm:|$)/i)?.[1]?.replace(/\s*-\s*$/, "").trim() || "";
+  const prosRaw = s.match(/Ưu điểm:\s*(.*)$/i)?.[1] || "";
+  const pros = prosRaw.split(/(?:^|\s)-\s+/).map((x) => x.trim()).filter(Boolean);
+  if (!fit && !pros.length) return null;
+  return { fit, pros };
+}
+
 function formatCategoryTabLabel(label = "", key = "") {
   if (key === DEFAULT_CATEGORY_KEY) return "Tất cả";
   return formatFeedbackModelTitle(label) || String(label).trim() || "Khác";
 }
-const FEEDBACK_TAPE_CLASSES = [
-  "h-4 w-16 sm:w-20 bg-gradient-to-b from-[#fce8ef]/95 to-[#f5c8d8]/85 rotate-[-5deg] border border-white/50 shadow-[0_1px_3px_rgba(0,0,0,0.08)]",
-  "h-4 w-16 sm:w-20 bg-gradient-to-b from-[#dff5ea]/95 to-[#7dd3b8]/88 rotate-[6deg] border border-white/45 shadow-[0_1px_3px_rgba(0,0,0,0.08)]",
-  "h-4 w-16 sm:w-20 bg-gradient-to-b from-[#fff4d6]/95 to-[#f0c14a]/82 rotate-[-7deg] border border-white/50 shadow-[0_1px_3px_rgba(0,0,0,0.08)]",
-  "h-4 w-16 sm:w-20 bg-gradient-to-b from-[#eae8ff]/95 to-[#b4a5f5]/85 rotate-[5deg] border border-white/50 shadow-[0_1px_3px_rgba(0,0,0,0.08)]",
-  "h-4 w-16 sm:w-20 bg-gradient-to-b from-[#ffe8f0]/95 to-[#fb9ec4]/82 rotate-[-4deg] border border-white/50 shadow-[0_1px_3px_rgba(0,0,0,0.08)]",
-  "h-4 w-16 sm:w-20 bg-gradient-to-b from-[#e0f2fe]/95 to-[#5ec5fc]/82 rotate-[8deg] border border-white/50 shadow-[0_1px_3px_rgba(0,0,0,0.08)]",
-  "h-4 w-16 sm:w-20 bg-gradient-to-b from-[#fce7f3]/95 to-[#f472b6]/78 rotate-[-6deg] border border-white/50 shadow-[0_1px_3px_rgba(0,0,0,0.08)]",
-  "h-4 w-16 sm:w-20 bg-gradient-to-b from-[#ecfccb]/95 to-[#a3e635]/75 rotate-[4deg] border border-emerald-100/60 shadow-[0_1px_3px_rgba(0,0,0,0.08)]",
-];
-
-/** Băng washi trên mỗi thẻ ảnh. */
-function FeedbackCardAffix({ index }) {
-  const tapeClass = FEEDBACK_TAPE_CLASSES[index % FEEDBACK_TAPE_CLASSES.length];
-  return (
-    <div
-      className="pointer-events-none absolute left-[10%] right-[10%] -top-1 z-[2] flex justify-center sm:left-[14%] sm:right-[14%]"
-      aria-hidden
-    >
-      <div className={`rounded-[2px] ${tapeClass}`} />
-    </div>
-  );
-}
-
 /**
  * Cùng model (modelKey): lấy feedback từ máy có "(1)" cuối tên (máy đầu dòng).
  * Không có thì theo unitNo tăng dần, rồi representativeDevice.
@@ -479,8 +490,8 @@ function getAspectRatioByIndex(index = 0) {
 
 const COMPARE_PAGE_SIZE = 6;
 const COMPARE_SIDE_STYLES = [
-  { tag: "A", tint: "bg-[#fff3f8]", badge: "bg-[#E85C9C] text-white" },
-  { tag: "B", tint: "bg-[#eef6ff]", badge: "bg-[#1E88E5] text-white" },
+  { tag: "A", tint: "bg-white", badge: "bg-[#2b2523] text-white" },
+  { tag: "B", tint: "bg-[#f3ede8]", badge: "border border-[#2b2523] bg-white text-[#2b2523]" },
 ];
 const MAX_COMPARE_MODELS = 2;
 
@@ -554,7 +565,7 @@ function useCompareGallery(name, modelKey) {
 
 function CompareCell({ item, name }) {
   return (
-    <div className="flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded-md border border-[#eadfd3] bg-white/70">
+    <div className="flex aspect-[3/4] w-full items-center justify-center overflow-hidden bg-[#ece4de]">
       <img
         src={item.image || FALLBACK_IMG}
         alt={`${formatFeedbackModelTitle(name)} thực tế`}
@@ -580,8 +591,8 @@ function ComparePanel({ models, onRemove }) {
   const empty = left.items.length === 0 && right.items.length === 0;
 
   return (
-    <div className="rounded-xl border border-[#e5d8cc] bg-[#fffdf9] shadow-sm">
-      <div className="sticky top-0 z-20 grid grid-cols-2 divide-x divide-[#e5d8cc] overflow-hidden rounded-t-xl border-b border-[#e5d8cc] shadow-sm">
+    <div className="border border-[rgba(43,37,35,0.16)] bg-white">
+      <div className="sticky top-0 z-20 grid grid-cols-2 divide-x divide-[rgba(43,37,35,0.16)] border-b border-[rgba(43,37,35,0.16)]">
         {models.map((m, idx) => {
           const style = COMPARE_SIDE_STYLES[idx];
           return (
@@ -591,15 +602,15 @@ function ComparePanel({ models, onRemove }) {
             >
               <div className="flex min-w-0 items-center gap-2">
                 <span
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-black ${style.badge}`}
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center text-xs font-bold ${style.badge}`}
                 >
                   {style.tag}
                 </span>
                 <div className="min-w-0">
-                  <h3 className="font-feedback-ui line-clamp-2 text-sm font-bold leading-snug text-[#8b2848] sm:text-base">
-                    {formatFeedbackModelTitle(m.name)}
+                  <h3 className="line-clamp-2 font-['Oswald'] text-[15px] font-medium uppercase leading-snug text-[#2b2523] sm:text-lg">
+                    {prettyModelName(m.name)}
                   </h3>
-                  <p className="text-[11px] font-semibold text-[#9a8478]">
+                  <p className="text-[11px] font-medium text-[#8a7f7a]">
                     {sides[idx].total} ảnh thực tế
                   </p>
                 </div>
@@ -607,8 +618,8 @@ function ComparePanel({ models, onRemove }) {
               <button
                 type="button"
                 onClick={() => onRemove(m.name)}
-                aria-label={`Bỏ ${formatFeedbackModelTitle(m.name)}`}
-                className="shrink-0 rounded-full border border-[#e5d5c8] bg-white p-1 text-[#8a6f62] hover:text-[#b03060]"
+                aria-label={`Bỏ ${prettyModelName(m.name)}`}
+                className="shrink-0 border border-[rgba(43,37,35,0.28)] bg-white p-1 text-[#2b2523] hover:border-[#2b2523]"
               >
                 <X size={14} />
               </button>
@@ -617,7 +628,7 @@ function ComparePanel({ models, onRemove }) {
         })}
       </div>
 
-      <div className="grid grid-cols-2 divide-x divide-[#e5d8cc]">
+      <div className="grid grid-cols-2 divide-x divide-[rgba(43,37,35,0.16)]">
         {models.map((m, idx) => (
           <div
             key={m.name}
@@ -631,7 +642,7 @@ function ComparePanel({ models, onRemove }) {
                 Array.from({ length: 3 }).map((_, n) => (
                   <div
                     key={`sk-${n}`}
-                    className="aspect-[3/4] w-full animate-pulse rounded-md bg-gradient-to-br from-[#f0e4dc] via-[#faf3ee] to-[#e8ddd4]"
+                    className="aspect-[3/4] w-full animate-pulse bg-[#ece4de]"
                   />
                 ))}
             </div>
@@ -641,7 +652,7 @@ function ComparePanel({ models, onRemove }) {
 
       {error && <p className="px-3 py-2 text-xs font-semibold text-red-700">{error}</p>}
       {!loading && !error && empty && (
-        <p className="py-6 text-center text-xs text-[#8a7468]">
+        <p className="py-6 text-center text-[13px] text-[#5d5450]">
           Chưa có ảnh feedback cho hai máy này.
         </p>
       )}
@@ -653,7 +664,7 @@ function ComparePanel({ models, onRemove }) {
               if (left.hasMore) left.loadMore();
               if (right.hasMore) right.loadMore();
             }}
-            className="w-full rounded-lg border border-[#d4c4b0] bg-white py-2 text-xs font-bold text-[#6b3d4a] hover:bg-[#fff5f0]"
+            className="h-10 w-full border border-[rgba(43,37,35,0.28)] bg-white text-[13px] font-semibold text-[#2b2523] hover:border-[#2b2523]"
           >
             Xem thêm ảnh
           </button>
@@ -1276,233 +1287,287 @@ export default function FeedbackPage() {
     setSearchParams,
   ]);
 
-  return (
-    <div className="min-h-screen font-sans relative text-[#333] overflow-x-clip pb-32 md:pb-36">
-      <div className="fixed inset-0 -z-20 feedback-yearbook-bg" aria-hidden />
-      <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-        <div className="absolute top-[8%] right-[-12%] w-[420px] h-[420px] bg-[#f0c4d8] rounded-full blur-[130px] opacity-[0.22]" />
-        <div className="absolute bottom-[8%] left-[-10%] w-[340px] h-[340px] bg-[#e8dcc4] rounded-full blur-[110px] opacity-[0.35]" />
-      </div>
-      <div
-        className="hidden lg:block fixed left-0 top-0 bottom-0 w-[min(12px,2vw)] z-0 pointer-events-none"
-        aria-hidden
-      >
-        <div className="h-full w-full bg-gradient-to-r from-[#b8956a]/25 via-[#d4b896]/12 to-transparent border-r border-[#a08060]/20 shadow-[inset_-4px_0_12px_rgba(0,0,0,0.06)]" />
-      </div>
-
-      <div className="w-full max-w-screen-2xl mx-auto pt-10 sm:pt-12 px-2 sm:px-3 md:px-3 lg:px-4 xl:px-5 relative z-[1]">
-        <div className="mb-5 sm:mb-6">
-          <Link
-            to={backToCatalogHref}
-            className="inline-flex items-center gap-2 text-sm font-bold text-[#5c4a42] hover:text-[#b03060] transition-colors"
-          >
-            <ArrowRight size={16} className="rotate-180" />
-            {fromCatalogPath.startsWith("/thue-may-anh-") ? "Quay lại review" : "Quay lại danh mục"}
-          </Link>
+  /* ——— Tonal editorial style (same system as Home / catalogue): cream + ink, square hairlines,
+         Oswald display type, pink only on actions. ——— */
+  const chipCls = (active, dashed = false) =>
+    `h-9 shrink-0 whitespace-nowrap border px-3.5 text-[13px] font-semibold transition-colors ${
+      active
+        ? "border-[#2b2523] bg-[#2b2523] text-white"
+        : `${dashed ? "border-dashed" : ""} border-[rgba(43,37,35,0.28)] bg-white text-[#2b2523] hover:border-[#2b2523]`
+    }`;
+  const toolBtnCls = (active) =>
+    `inline-flex h-10 items-center gap-2 border px-4 text-[13px] font-semibold transition-colors disabled:opacity-40 ${
+      active
+        ? "border-[#2b2523] bg-[#2b2523] text-white"
+        : "border-[rgba(43,37,35,0.28)] bg-white text-[#2b2523] hover:border-[#2b2523]"
+    }`;
+  const hasModel = selectedModel && selectedModel !== DEFAULT_MODEL;
+  const blurb = hasModel ? parseModelBlurb(filterDescription) : null;
+  const heroArt = hasModel ? TONAL_CARDS[selectedModelRow?.modelKey] || null : null;
+  const stripBrandInChips = selectedCategory !== DEFAULT_CATEGORY_KEY;
+  const skeletonGrid = (
+    <div className="grid grid-cols-2 items-start gap-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4">
+      {skeletonItems.map((item) => (
+        <div key={item.id}>
+          <div className="aspect-[4/5] w-full animate-pulse bg-[#ece4de]" />
+          <div className="mt-2.5 h-3 w-2/3 animate-pulse bg-[#ece4de]" />
         </div>
+      ))}
+    </div>
+  );
+  const noticeBox = (text, tone = "neutral") => (
+    <div
+      className={`border px-5 py-8 text-center text-[14px] ${
+        tone === "error"
+          ? "border-rose-200 bg-rose-50 text-rose-800"
+          : "border-[rgba(43,37,35,0.16)] bg-white text-[#5d5450]"
+      }`}
+    >
+      {text}
+    </div>
+  );
 
-        {selectedModel && selectedModel !== DEFAULT_MODEL && (
-          <div className="mb-5 rounded-xl border border-[#e8c4d4] bg-[#fff5f9] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-[#9d3d5c]">Ảnh thật từ khách thuê</p>
-              <p className="font-feedback-ui mt-0.5 text-[clamp(1.05rem,2.4vw,1.35rem)] font-bold leading-tight tracking-tight text-[#a01e58]">
-                {formatFeedbackModelTitle(selectedModel)}
+  return (
+    <div className="relative min-h-screen overflow-x-clip bg-[#faf6f2] pb-32 font-['Inter_Tight',sans-serif] text-[#2b2523] md:pb-36">
+      <div className="relative mx-auto w-full max-w-screen-xl px-3 pt-8 sm:px-5 sm:pt-10 lg:px-8">
+        <Link
+          to={backToCatalogHref}
+          className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5d5450] transition-colors hover:text-[#2b2523]"
+        >
+          <ArrowRight size={14} className="rotate-180" />
+          {fromCatalogPath.startsWith("/thue-may-anh-") ? "Quay lại review" : "Quay lại danh mục"}
+        </Link>
+
+        {/* Title block — left: title + what the model is good for; right: tonal card of the model. */}
+        <header className="mt-6 grid gap-6 border-b border-[rgba(43,37,35,0.14)] pb-8 md:grid-cols-[minmax(0,1fr)_minmax(280px,380px)] md:items-end md:gap-10">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#8a7f7a]">
+              Ảnh thật từ khách thuê
+            </p>
+            <h1 className="mt-2 font-['Oswald'] text-[clamp(42px,6.6vw,88px)] font-medium uppercase leading-[0.95] tracking-[-0.01em]">
+              {hasModel ? prettyModelName(selectedModel) : "Feedback"}
+            </h1>
+            {hasModel && blurb ? (
+              <div className="mt-5 grid max-w-2xl gap-5 text-[14.5px] leading-relaxed text-[#4a423f] sm:grid-cols-2 sm:gap-8">
+                {blurb.fit ? (
+                  <div>
+                    <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8a7f7a]">Phù hợp</p>
+                    <p>{blurb.fit}</p>
+                  </div>
+                ) : null}
+                {blurb.pros.length ? (
+                  <div>
+                    <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8a7f7a]">Ưu điểm</p>
+                    <ul className="space-y-1.5">
+                      {blurb.pros.map((line) => (
+                        <li key={line} className="flex gap-2.5">
+                          <span className="mt-[0.6em] h-1 w-1 shrink-0 bg-[#2b2523]" aria-hidden />
+                          <span>{line}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+              </div>
+            ) : (
+              <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#5d5450]">
+                {hasModel && filterDescription
+                  ? filterDescription
+                  : "Chọn hãng rồi dòng máy để xem ảnh khách tự chụp bằng máy thuê ở FAO."}
               </p>
-              {filterDescription && (
-                <p className="mt-1.5 text-xs text-[#7a5c48] leading-relaxed line-clamp-2">
-                  {filterDescription}
-                </p>
-              )}
-            </div>
+            )}
           </div>
-        )}
 
-        <div className="relative rounded-[18px] sm:rounded-[22px] border-[3px] border-double border-[#c9b49a] bg-[#fffdf7] py-4 px-3 sm:py-5 sm:px-4 md:py-6 md:px-5 shadow-[0_22px_60px_-18px_rgba(60,40,30,0.22),inset_0_1px_0_rgba(255,255,255,0.85)] ring-1 ring-[#e8dcc8]/80">
-          <div className="pointer-events-none absolute inset-x-4 sm:inset-x-6 top-3 h-px bg-gradient-to-r from-transparent via-[#d4c4b0]/60 to-transparent opacity-70 hidden sm:block" aria-hidden />
-          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-            <div>
-              <p className="font-feedback-yearbook-title text-[clamp(2.35rem,5vw,3.25rem)] font-semibold leading-[1.05] text-[#6b3d4a] tracking-wide">
-                Feedback
-              </p>
-              <p className="mt-1.5 font-feedback-ui text-sm text-[#6a5a52] max-w-xl">
-                Mỗi dòng máy là một “trang nhớ” — chọn hãng rồi dòng máy để xem
-                ảnh thật và lời mô tả từ khách.
-              </p>
+          {hasModel && heroArt ? (
+            <div
+              className="relative mx-auto aspect-[5/4] w-full max-w-[340px] overflow-hidden [container-type:inline-size] md:max-w-none"
+              style={{ background: heroArt.bg, color: heroArt.ink }}
+            >
+              <div
+                aria-hidden
+                className="absolute inset-x-0 top-[9cqw] whitespace-nowrap text-center font-['Oswald'] font-medium uppercase leading-[0.8]"
+                style={{
+                  fontSize: `${Math.min(40, 140 / Math.max(2, heroArt.word.length))}cqw`,
+                  color: `color-mix(in srgb, ${heroArt.bg} 82%, ${heroArt.ink})`,
+                }}
+              >
+                {heroArt.word}
+              </div>
+              <img
+                src={heroArt.cut}
+                alt={prettyModelName(selectedModel)}
+                className="absolute bottom-[21%] drop-shadow-[0_4cqw_5cqw_rgba(30,20,15,0.18)]"
+                style={{ width: `${heroArt.w || 64}cqw`, left: `${(100 - (heroArt.w || 64)) / 2}cqw` }}
+              />
+              <div className="absolute inset-x-[6cqw] bottom-[4.5cqw] flex items-baseline justify-between border-t border-[color-mix(in_srgb,currentColor_18%,transparent)] pt-[3cqw]">
+                <span className="font-['Oswald'] text-[9cqw] font-medium leading-none tabular-nums">
+                  {Number(galleryTotal || 0).toLocaleString("vi-VN")}
+                </span>
+                <span className="text-[3.4cqw] font-semibold uppercase tracking-[0.2em] opacity-70">khoảnh khắc</span>
+              </div>
             </div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#e8c4d4] bg-[#fff5f9] px-3.5 py-1.5 text-xs font-bold text-[#9d3d5c] w-fit shadow-sm rotate-[-0.4deg]">
-              ♥ {galleryTotal} khoảnh khắc
+          ) : (
+            <div className="md:text-right">
+              <div className="font-['Oswald'] text-[52px] font-medium leading-none tabular-nums">
+                {Number(galleryTotal || 0).toLocaleString("vi-VN")}
+              </div>
+              <div className="mt-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8a7f7a]">
+                khoảnh khắc khách chụp
+              </div>
             </div>
-          </div>
+          )}
+        </header>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+        {/* Tools */}
+        <div className="mt-5 flex flex-wrap items-center gap-2 md:justify-end">
+          <button
+            type="button"
+            onClick={() => handlePickModeToggle("compare")}
+            aria-pressed={pickMode === "compare"}
+            className={toolBtnCls(pickMode === "compare")}
+          >
+            <Columns2 size={15} />
+            So sánh 2 máy
+          </button>
+          {isStaff && (
             <button
               type="button"
-              onClick={() => handlePickModeToggle("compare")}
-              aria-pressed={pickMode === "compare"}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors ${
-                pickMode === "compare"
-                  ? "bg-[#1F1F1F] text-[#FF9FCA]"
-                  : "border border-[#e5d5c8] bg-white text-[#6a5a52] hover:border-[#E85C9C]/50"
-              }`}
+              onClick={() => handlePickModeToggle("send")}
+              aria-pressed={pickMode === "send"}
+              className={toolBtnCls(pickMode === "send")}
             >
-              <Columns2 size={14} />
-              So sánh 2 máy
+              <MessageSquare size={15} />
+              Chọn nhiều máy gửi khách
             </button>
+          )}
+          <button
+            type="button"
+            onClick={handleCopyShortLink}
+            disabled={copyBusy}
+            className={toolBtnCls(false)}
+          >
+            {copyState === "link" ? <Check size={15} className="text-emerald-600" /> : <Link2 size={15} />}
+            {copyState === "link" ? "Đã copy link ngắn!" : "Copy link ngắn"}
+          </button>
+        </div>
+
+        {pickMode && (
+          <div className="mt-3 border border-[rgba(43,37,35,0.16)] bg-white p-4">
+            <p className="text-[13px] font-medium text-[#5d5450]">
+              {pickMode === "compare"
+                ? "Chọn 2 dòng máy bên dưới (có thể đổi hãng giữa chừng) để xem ảnh cạnh nhau."
+                : "Chọn các dòng máy khách xin ảnh feedback, rồi copy tin nhắn gửi khách."}
+            </p>
+            {pickedModels.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {pickedModels.map((name) => (
+                  <span
+                    key={name}
+                    className="inline-flex h-9 items-center gap-1.5 bg-[#2b2523] pl-3.5 pr-2 text-[13px] font-semibold text-white"
+                  >
+                    {prettyModelName(name)}
+                    <button
+                      type="button"
+                      onClick={() => handleModelChipClick(name)}
+                      aria-label={`Bỏ ${formatFeedbackModelTitle(name)}`}
+                      className="p-0.5 opacity-80 hover:opacity-100"
+                    >
+                      <X size={13} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
             {isStaff && (
               <button
                 type="button"
-                onClick={() => handlePickModeToggle("send")}
-                aria-pressed={pickMode === "send"}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors ${
-                  pickMode === "send"
-                    ? "bg-[#1F1F1F] text-[#FF9FCA]"
-                    : "border border-[#e5d5c8] bg-white text-[#6a5a52] hover:border-[#E85C9C]/50"
-                }`}
+                onClick={handleCopyMessage}
+                disabled={copyBusy || pickedModels.length === 0}
+                className="mt-3 inline-flex h-10 items-center gap-2 bg-[#E85C9C] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#d43487] disabled:opacity-50"
               >
-                <MessageSquare size={14} />
-                Chọn nhiều máy gửi khách
+                {copyState === "message" ? <Check size={15} /> : <MessageSquare size={15} />}
+                {copyState === "message"
+                  ? "Đã copy tin nhắn!"
+                  : pickedModels.length > 0
+                    ? `Copy tin nhắn ${pickedModels.length} máy`
+                    : "Copy tin nhắn"}
               </button>
             )}
-            <button
-              type="button"
-              onClick={handleCopyShortLink}
-              disabled={copyBusy}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#e5d5c8] bg-white px-3 py-2 text-xs font-bold text-[#6a5a52] transition-colors hover:border-[#E85C9C]/50 disabled:opacity-60"
-            >
-              {copyState === "link" ? (
-                <Check size={14} className="text-emerald-600" />
-              ) : (
-                <Link2 size={14} className="text-[#E85C9C]" />
-              )}
-              {copyState === "link" ? "Đã copy link ngắn!" : "Copy link ngắn"}
-            </button>
+            {copyBusy && <p className="mt-2 text-[12px] text-[#8a7f7a]">Đang tạo link ngắn…</p>}
           </div>
+        )}
+        {copyState === "error" && (
+          <p className="mt-2 text-[12px] font-semibold text-rose-600">
+            Không copy được — chạm giữ để copy thủ công.
+          </p>
+        )}
 
-          {pickMode && (
-            <div className="mt-3 rounded-xl border border-[#e8c4d4] bg-[#fff5f9] p-3">
-              <p className="text-xs font-semibold text-[#9d3d5c]">
-                {pickMode === "compare"
-                  ? "Chọn 2 dòng máy bên dưới (có thể đổi hãng giữa chừng) để xem ảnh cạnh nhau."
-                  : "Chọn các dòng máy khách xin ảnh feedback, rồi copy tin nhắn gửi khách."}
-              </p>
-              {pickedModels.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {pickedModels.map((name) => (
-                    <span
-                      key={name}
-                      className="inline-flex items-center gap-1 rounded-full bg-[#1F1F1F] py-1 pl-3 pr-1.5 text-xs font-bold text-[#FF9FCA]"
-                    >
-                      {formatFeedbackModelTitle(name)}
-                      <button
-                        type="button"
-                        onClick={() => handleModelChipClick(name)}
-                        aria-label={`Bỏ ${formatFeedbackModelTitle(name)}`}
-                        className="rounded-full p-0.5 hover:bg-white/15"
-                      >
-                        <X size={12} />
-                      </button>
-                    </span>
-                  ))}
-                </div>
-              )}
-              {isStaff && (
-                <button
-                  type="button"
-                  onClick={handleCopyMessage}
-                  disabled={copyBusy || pickedModels.length === 0}
-                  className="mt-3 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#222] px-4 py-2 text-xs font-bold text-[#FF9FCA] transition-colors hover:bg-[#333] disabled:opacity-50"
-                >
-                  {copyState === "message" ? (
-                    <Check size={14} />
-                  ) : (
-                    <MessageSquare size={14} />
-                  )}
-                  {copyState === "message"
-                    ? "Đã copy tin nhắn!"
-                    : pickedModels.length > 0
-                      ? `Copy tin nhắn ${pickedModels.length} máy`
-                      : "Copy tin nhắn"}
-                </button>
-              )}
-              {copyBusy && (
-                <p className="mt-2 text-[11px] font-semibold text-[#a89486]">
-                  Đang tạo link ngắn…
-                </p>
-              )}
+        {/* Filters: brand tabs → model chips */}
+        <div className="mt-6">
+          <StylishTabs
+            activeTab={selectedCategory}
+            setActiveTab={handleCategorySelect}
+            categories={parentTabCategories.map((c) => ({
+              key: c.key,
+              label: formatCategoryTabLabel(c.label, c.key),
+            }))}
+          />
+
+          {modelChoices.length > MODEL_CHIP_COLLAPSED_LIMIT && (
+            <div className="relative mb-3 w-full max-w-sm">
+              <Search
+                size={15}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8a7f7a]"
+              />
+              <input
+                type="search"
+                value={modelQuery}
+                onChange={(e) => setModelQuery(e.target.value)}
+                placeholder={`Tìm trong ${modelChoices.length} dòng máy…`}
+                aria-label="Tìm dòng máy"
+                className="h-10 w-full border border-[rgba(43,37,35,0.22)] bg-white pl-9 pr-3 text-[13px] font-medium text-[#2b2523] placeholder:text-[#a59a95] focus:border-[#2b2523] focus:outline-none"
+              />
             </div>
           )}
-          {copyState === "error" && (
-            <p className="mt-2 text-[11px] font-semibold text-rose-600">
-              Không copy được — chạm giữ để copy thủ công.
-            </p>
-          )}
 
-          <div className="mt-6">
-            <div
-              role="tablist"
-              aria-label="Loại máy"
-              className="flex gap-0.5 overflow-x-auto border-b border-[#e5d5c8] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {parentTabCategories.map((category) => {
-                const active = selectedCategory === category.key;
-                return (
-                  <button
-                    key={category.key}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => handleCategorySelect(category.key)}
-                    className={`shrink-0 px-3.5 py-2.5 text-sm font-bold tracking-wide transition-colors ${
-                      active
-                        ? "-mb-px border-b-2 border-[#E85C9C] text-[#a01e58]"
-                        : "text-[#8a6f62] hover:text-[#5c4a42]"
-                    }`}
-                  >
-                    {formatCategoryTabLabel(category.label, category.key)}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="mt-3">
-              {modelChoices.length > MODEL_CHIP_COLLAPSED_LIMIT && (
-                <div className="relative mb-2.5 w-full max-w-xs">
-                  <Search
-                    size={14}
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#b09b8d]"
-                  />
-                  <input
-                    type="search"
-                    value={modelQuery}
-                    onChange={(e) => setModelQuery(e.target.value)}
-                    placeholder={`Tìm trong ${modelChoices.length} dòng máy…`}
-                    aria-label="Tìm dòng máy"
-                    className="w-full rounded-xl border border-[#e5d5c8] bg-white py-2 pl-8.5 pr-3 text-xs font-semibold text-[#5c4a42] placeholder:font-medium placeholder:text-[#b09b8d] focus:border-[#E85C9C]/60 focus:outline-none"
-                  />
-                </div>
-              )}
-
-              <div
-                role="tablist"
-                aria-label="Dòng máy"
-                className="flex flex-wrap gap-2"
+          <div role="tablist" aria-label="Dòng máy" className="flex flex-wrap gap-1.5">
+            {!pickMode && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={selectedModel === DEFAULT_MODEL}
+                onClick={() => handleModelSelectChange(DEFAULT_MODEL)}
+                className={chipCls(selectedModel === DEFAULT_MODEL)}
               >
-                {!pickMode && (
+                Tất cả máy
+              </button>
+            )}
+            {visibleCameraChoices.map((choice) => {
+              const active = pickMode
+                ? pickedModels.includes(choice.value)
+                : selectedModel === choice.value;
+              return (
                 <button
+                  key={choice.value}
                   type="button"
                   role="tab"
-                  aria-selected={selectedModel === DEFAULT_MODEL}
-                  onClick={() => handleModelSelectChange(DEFAULT_MODEL)}
-                  className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${
-                    selectedModel === DEFAULT_MODEL
-                      ? "bg-[#1F1F1F] text-[#FF9FCA]"
-                      : "border border-[#e5d5c8] bg-white text-[#6a5a52] hover:border-[#E85C9C]/50"
-                  }`}
+                  aria-selected={active}
+                  onClick={() => handleModelChipClick(choice.value)}
+                  className={chipCls(active)}
                 >
-                  Tất cả máy
+                  {prettyModelName(choice.value, { stripBrand: stripBrandInChips })}
                 </button>
-                )}
-                {visibleCameraChoices.map((choice) => {
+              );
+            })}
+          </div>
+
+          {visibleAccessoryChoices.length > 0 && (
+            <>
+              <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8a7f7a]">
+                Lens & phụ kiện
+              </p>
+              <div role="tablist" aria-label="Lens và phụ kiện" className="mt-2 flex flex-wrap gap-1.5">
+                {visibleAccessoryChoices.map((choice) => {
                   const active = pickMode
                     ? pickedModels.includes(choice.value)
                     : selectedModel === choice.value;
@@ -1513,97 +1578,50 @@ export default function FeedbackPage() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => handleModelChipClick(choice.value)}
-                      className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${
-                        active
-                          ? "bg-[#1F1F1F] text-[#FF9FCA]"
-                          : "border border-[#e5d5c8] bg-white text-[#6a5a52] hover:border-[#E85C9C]/50"
-                      }`}
+                      className={chipCls(active, true)}
                     >
-                      {choice.label}
+                      {prettyModelName(choice.value)}
                     </button>
                   );
                 })}
               </div>
+            </>
+          )}
 
-              {visibleAccessoryChoices.length > 0 && (
-                <>
-                  <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.08em] text-[#a89486]">
-                    Lens & phụ kiện
-                  </p>
-                  <div
-                    role="tablist"
-                    aria-label="Lens và phụ kiện"
-                    className="mt-1.5 flex flex-wrap gap-2"
-                  >
-                    {visibleAccessoryChoices.map((choice) => {
-                      const active = pickMode
-                    ? pickedModels.includes(choice.value)
-                    : selectedModel === choice.value;
-                      return (
-                        <button
-                          key={choice.value}
-                          type="button"
-                          role="tab"
-                          aria-selected={active}
-                          onClick={() => handleModelChipClick(choice.value)}
-                          className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
-                            active
-                              ? "bg-[#1F1F1F] text-[#FF9FCA]"
-                              : "border border-dashed border-[#e5d5c8] bg-white/70 text-[#8a7468] hover:border-[#E85C9C]/50"
-                          }`}
-                        >
-                          {choice.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
-
-              {modelSearchToken && searchedModelChoices.length === 0 && (
-                <p className="mt-2.5 text-xs text-[#8a7468]">
-                  Không có dòng máy nào khớp “{modelQuery.trim()}”.
-                </p>
-              )}
-
-              {!modelSearchToken &&
-                (hiddenModelCount > 0 || showAllModels) &&
-                modelChoices.length > MODEL_CHIP_COLLAPSED_LIMIT && (
-                  <button
-                    type="button"
-                    onClick={() => setShowAllModels((prev) => !prev)}
-                    aria-expanded={showAllModels}
-                    className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-[#a01e58] hover:underline"
-                  >
-                    {showAllModels
-                      ? "Thu gọn danh sách"
-                      : `Xem thêm ${hiddenModelCount} dòng máy`}
-                    <ChevronDown
-                      size={14}
-                      className={`transition-transform ${
-                        showAllModels ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-                )}
-            </div>
-          </div>
-
-          {(!selectedModel || selectedModel === DEFAULT_MODEL) && filterDescription && (
-            <p className="mt-4 text-sm text-[#6a5a52] leading-relaxed">
-              {filterDescription}
+          {modelSearchToken && searchedModelChoices.length === 0 && (
+            <p className="mt-3 text-[13px] text-[#5d5450]">
+              Không có dòng máy nào khớp “{modelQuery.trim()}”.
             </p>
           )}
+
+          {!modelSearchToken &&
+            (hiddenModelCount > 0 || showAllModels) &&
+            modelChoices.length > MODEL_CHIP_COLLAPSED_LIMIT && (
+              <button
+                type="button"
+                onClick={() => setShowAllModels((prev) => !prev)}
+                aria-expanded={showAllModels}
+                className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-[#2b2523] underline decoration-[rgba(43,37,35,0.3)] underline-offset-[3px] hover:decoration-[#2b2523]"
+              >
+                {showAllModels ? "Thu gọn danh sách" : `Xem thêm ${hiddenModelCount} dòng máy`}
+                <ChevronDown
+                  size={15}
+                  className={`transition-transform ${showAllModels ? "rotate-180" : ""}`}
+                />
+              </button>
+            )}
+
         </div>
 
+        {/* Gallery / compare */}
         {pickMode === "compare" ? (
           <div className="mt-6">
             {pickedModels.length < MAX_COMPARE_MODELS ? (
-              <div className="rounded-xl border-2 border-dashed border-[#d4c4b0] bg-[#fffdf9] p-8 text-center font-feedback-ui text-[#6a5a52]">
-                {pickedModels.length === 0
+              noticeBox(
+                pickedModels.length === 0
                   ? "Chọn máy thứ nhất để bắt đầu so sánh."
-                  : "Chọn thêm 1 máy nữa để xem ảnh hai máy cạnh nhau."}
-              </div>
+                  : "Chọn thêm 1 máy nữa để xem ảnh hai máy cạnh nhau.",
+              )
             ) : (
               <ComparePanel
                 models={pickedModels.map((name) => ({
@@ -1615,144 +1633,69 @@ export default function FeedbackPage() {
             )}
           </div>
         ) : (
-        <div className="mt-6">
-          {loading ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4 items-start">
-              {skeletonItems.map((item) => (
-                <article
-                  key={item.id}
-                  className="mb-4 break-inside-avoid rounded-lg bg-[#fffcf7] p-2.5 pb-4 shadow-[4px_6px_0_rgba(180,150,120,0.12),0_12px_28px_-8px_rgba(60,40,30,0.12)] ring-1 ring-[#e8dcc8] border border-[#f0e8dc]"
-                >
-                  <div className="aspect-[4/5] w-full animate-pulse rounded-sm bg-gradient-to-br from-[#f0e4dc] via-[#faf3ee] to-[#e8ddd4]" />
-                  <div className="mt-3 space-y-2 px-1 text-center">
-                    <div className="mx-auto h-4 w-2/3 rounded-full bg-[#e5d5c8]/90 animate-pulse" />
-                    <div className="mx-auto h-2.5 w-1/2 rounded-full bg-[#e0d4cc] animate-pulse" />
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : error ? (
-            <div className="rounded-xl border-2 border-dashed border-red-300/80 bg-[#fff5f5] p-6 text-red-800 text-sm font-semibold shadow-[3px_4px_0_rgba(200,100,100,0.12)] rotate-[-0.3deg]">
-              {error}
-            </div>
-          ) : galleryError ? (
-            <div className="rounded-xl border-2 border-dashed border-red-300/80 bg-[#fff5f5] p-6 text-red-800 text-sm font-semibold shadow-[3px_4px_0_rgba(200,100,100,0.12)] rotate-[-0.3deg]">
-              {galleryError}
-            </div>
-          ) : filteredRows.length === 0 ? (
-            <div className="rounded-xl border-2 border-dashed border-[#d4c4b0] bg-[#fffdf9] p-8 text-center text-[#6a5a52] font-feedback-ui shadow-[2px_4px_0_rgba(180,150,120,0.1)]">
-              Trang này còn trống — thử đổi bộ lọc hoặc chọn &quot;Tất cả&quot;
-              nhé.
-            </div>
-          ) : galleryLoading && galleryItems.length === 0 ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4 items-start">
-              {skeletonItems.map((item) => (
-                <article
-                  key={item.id}
-                  className="mb-4 break-inside-avoid rounded-lg bg-[#fffcf7] p-2.5 pb-4 shadow-[4px_6px_0_rgba(180,150,120,0.12),0_12px_28px_-8px_rgba(60,40,30,0.12)] ring-1 ring-[#e8dcc8] border border-[#f0e8dc]"
-                >
-                  <div className="aspect-[4/5] w-full animate-pulse rounded-sm bg-gradient-to-br from-[#f0e4dc] via-[#faf3ee] to-[#e8ddd4]" />
-                  <div className="mt-3 space-y-2 px-1 text-center">
-                    <div className="mx-auto h-4 w-2/3 rounded-full bg-[#e5d5c8]/90 animate-pulse" />
-                    <div className="mx-auto h-2.5 w-1/2 rounded-full bg-[#e0d4cc] animate-pulse" />
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : galleryItems.length === 0 ? (
-            <div className="rounded-xl border-2 border-dashed border-[#d4c4b0] bg-[#fffdf9] p-8 text-center text-[#6a5a52] font-feedback-ui shadow-[2px_4px_0_rgba(180,150,120,0.1)]">
-              Chưa có ảnh feedback cho bộ lọc này.
-            </div>
-          ) : (
-            <>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4 items-start">
-              {galleryItems.map((item, idx) => {
-                const tilt =
-                  idx % 5 === 0
-                    ? "-rotate-[0.55deg]"
-                    : idx % 5 === 1
-                      ? "rotate-[0.5deg]"
-                      : idx % 5 === 2
-                        ? "-rotate-[0.25deg]"
-                        : idx % 5 === 3
-                          ? "rotate-[0.65deg]"
-                          : "-rotate-[0.1deg]";
-                return (
-                <article
-                  key={item.id}
-                  className={`mb-4 break-inside-avoid group transition-transform duration-300 ease-out hover:z-10 hover:scale-[1.02] hover:rotate-0 ${tilt}`}
-                >
-                  <div
-                    className="relative overflow-visible rounded-lg bg-gradient-to-b from-[#fffefb] via-[#fff9f3] to-[#faf0e8] p-2.5 pb-4 shadow-[5px_8px_0_rgba(160,130,100,0.14),0_16px_40px_-12px_rgba(70,50,40,0.18)] ring-1 ring-[#e5d8cc] border border-[#faf5ef]"
-                  >
-                    <FeedbackCardAffix index={idx} />
-                    <div
-                      className="pointer-events-none absolute inset-x-5 top-8 h-px bg-gradient-to-r from-transparent via-[#e8d4c8]/80 to-transparent"
-                      aria-hidden
-                    />
-                    <div className="relative overflow-hidden rounded-[3px] bg-gradient-to-br from-[#2c2c2c] via-[#1f1f1f] to-[#141414] p-[5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_4px_14px_rgba(0,0,0,0.18)]">
-                      <div className="relative overflow-hidden rounded-[1px] ring-1 ring-white/25 shadow-inner">
+          <div className="mt-6">
+            {loading ? (
+              skeletonGrid
+            ) : error ? (
+              noticeBox(error, "error")
+            ) : galleryError ? (
+              noticeBox(galleryError, "error")
+            ) : filteredRows.length === 0 ? (
+              noticeBox('Chưa có máy nào ở bộ lọc này — thử chọn "Tất cả".')
+            ) : galleryLoading && galleryItems.length === 0 ? (
+              skeletonGrid
+            ) : galleryItems.length === 0 ? (
+              noticeBox("Chưa có ảnh feedback cho bộ lọc này.")
+            ) : (
+              <>
+                {/* Masonry columns: photos keep their own ratio and pack without gaps. */}
+                <div className="columns-2 gap-2 sm:gap-3 md:columns-3 lg:columns-4">
+                  {galleryItems.map((item, idx) => (
+                    <figure key={item.id} className={`group break-inside-avoid ${hasModel ? "mb-2 sm:mb-3" : "mb-4 sm:mb-5"}`}>
+                      <div className="overflow-hidden bg-[#ece4de]">
                         <img
                           src={item.image}
                           alt={`${item.modelName} thực tế`}
                           loading="eager"
                           decoding="async"
                           fetchPriority={idx < 8 ? "high" : "auto"}
-                          className="block w-full h-auto transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                          className="block h-auto w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                         />
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/[0.08] via-transparent to-white/[0.06]" />
                       </div>
-                    </div>
-
-                    <div className="relative mt-3.5 px-1.5 pt-1 text-center">
-                      <div
-                        className="absolute left-4 right-4 top-0 border-t border-dashed border-[#e0c8bc]/90"
-                        aria-hidden
-                      />
-                      <p
-                        className="font-feedback-ui mt-2 line-clamp-2 text-[15px] font-bold leading-snug tracking-tight text-[#8b2848] sm:text-base"
-                      >
-                        {formatFeedbackModelTitle(item.modelName)}
-                      </p>
-                      <div className="font-feedback-ui mt-2.5 flex flex-wrap items-center justify-center gap-2">
-                        <span className="rounded-full border border-[#e8c4c4]/90 bg-[#fffefb] px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[#8b3d52] shadow-sm">
-                          {item.line}
-                        </span>
-                      </div>
-                    </div>
+                      {!hasModel ? (
+                        <figcaption className="mt-2 truncate text-[11px] font-semibold uppercase tracking-[0.16em] text-[#2b2523]">
+                          {prettyModelName(item.modelName)}
+                        </figcaption>
+                      ) : null}
+                    </figure>
+                  ))}
+                </div>
+                {galleryTotalPages > 1 ? (
+                  <div className="mt-10 flex items-center justify-center gap-2 text-[13px]">
+                    <button
+                      type="button"
+                      disabled={galleryPage <= 0 || galleryLoading}
+                      onClick={() => setGalleryPage((p) => Math.max(0, p - 1))}
+                      className={`${toolBtnCls(false)} disabled:cursor-not-allowed`}
+                    >
+                      ← Trước
+                    </button>
+                    <span className="px-3 font-semibold tabular-nums text-[#5d5450]">
+                      {galleryPage + 1} / {galleryTotalPages}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={galleryPage >= galleryTotalPages - 1 || galleryLoading}
+                      onClick={() => setGalleryPage((p) => Math.min(galleryTotalPages - 1, p + 1))}
+                      className={`${toolBtnCls(false)} disabled:cursor-not-allowed`}
+                    >
+                      Sau →
+                    </button>
                   </div>
-                </article>
-                );
-              })}
-            </div>
-            {galleryTotalPages > 1 ? (
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-3 font-feedback-ui text-sm text-[#5c4a42]">
-                <button
-                  type="button"
-                  disabled={galleryPage <= 0 || galleryLoading}
-                  onClick={() => setGalleryPage((p) => Math.max(0, p - 1))}
-                  className="rounded-lg border border-[#d4c4b0] bg-[#fffdf9] px-4 py-2 font-bold text-[#6b3d4a] shadow-sm transition-colors enabled:hover:bg-[#fff5f0] disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  ← Trước
-                </button>
-                <span className="font-semibold tabular-nums">
-                  Trang {galleryPage + 1} / {galleryTotalPages}
-                </span>
-                <button
-                  type="button"
-                  disabled={galleryPage >= galleryTotalPages - 1 || galleryLoading}
-                  onClick={() =>
-                    setGalleryPage((p) => Math.min(galleryTotalPages - 1, p + 1))
-                  }
-                  className="rounded-lg border border-[#d4c4b0] bg-[#fffdf9] px-4 py-2 font-bold text-[#6b3d4a] shadow-sm transition-colors enabled:hover:bg-[#fff5f0] disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  Sau →
-                </button>
-              </div>
-            ) : null}
-            </>
-          )}
-        </div>
+                ) : null}
+              </>
+            )}
+          </div>
         )}
       </div>
 

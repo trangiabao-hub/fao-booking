@@ -1,7 +1,8 @@
 import React, { useCallback } from "react";
 import { format, isValid } from "date-fns";
 import { motion } from "framer-motion";
-import { Bell, CalendarCheck, MapPin, ShoppingCart } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Bell, MapPin, MessageSquareText, ShoppingCart } from "lucide-react";
 import { BRANCHES } from "../../data/bookingConstants";
 import { TONAL_CARDS } from "../../data/tonalCards";
 import { parseDeviceReleaseDate } from "../../utils/deviceReleaseDate";
@@ -52,6 +53,7 @@ function TonalCardInner({
   selectAddLabel = "Thêm vào đơn",
   selectRemoveLabel = "Bỏ chọn",
   pickedLabel,
+  feedbackHref,
 }) {
   const art = TONAL_CARDS[device.modelKey];
   const tone = art || DEFAULT_TONE;
@@ -256,62 +258,61 @@ function TonalCardInner({
           />
         </div>
 
-        {/* Price + actions */}
-        {/* Narrow cards (2-up on phones): buttons always sit under the price, so long totals never
-            collide with them and every card in a row looks the same. Wide cards keep one line. */}
-        <div className="mx-[7cqw] mt-auto flex items-center justify-between gap-3 border-t border-[color-mix(in_srgb,var(--ink)_18%,transparent)] py-[4.5cqw] @max-[250px]:flex-col @max-[250px]:items-stretch @max-[250px]:gap-[3.5cqw]">
-          <div className="min-w-0">
-            {/* Long multi-day totals (1.456.000đ) get a smaller size; the unit sits on the second
-                line so the price never runs into the action buttons. */}
-            <div
-              className={`whitespace-nowrap font-semibold leading-none tracking-[-0.045em] ${
-                vnd(discounted).length >= 10 ? "text-[max(15px,7cqw)]" : "text-[max(17px,8.6cqw)]"
-              }`}
-              style={{ color: isSoldOut ? "#8a8a8a" : undefined }}
-            >
-              {vnd(discounted)}
-            </div>
-            {hasSaving || unitLabel ? (
-              <div className="mt-[0.8cqw] flex items-baseline gap-1.5 whitespace-nowrap text-[max(10px,3.8cqw)] leading-none">
-                {hasSaving ? <s className="opacity-45 decoration-1">{vnd(original)}</s> : null}
-                {unitLabel ? <span className="font-medium opacity-60">{unitLabel}</span> : null}
+        {/* Price + actions — row 1: price; row 2: cart icon + "Đặt máy". "Xem feedback" closes the card. */}
+        <div className="mx-[7cqw] mt-auto border-t border-[color-mix(in_srgb,var(--ink)_18%,transparent)] py-[4.5cqw]">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              {/* Long multi-day totals (1.456.000đ) get a smaller size; the unit sits on the second line. */}
+              <div
+                className={`whitespace-nowrap font-semibold leading-none tracking-[-0.045em] ${
+                  vnd(discounted).length >= 10 ? "text-[max(15px,7cqw)]" : "text-[max(17px,8.6cqw)]"
+                }`}
+                style={{ color: isSoldOut ? "#8a8a8a" : undefined }}
+              >
+                {vnd(discounted)}
               </div>
-            ) : null}
+              {hasSaving || unitLabel ? (
+                <div className="mt-[0.8cqw] flex items-baseline gap-1.5 whitespace-nowrap text-[max(10px,3.8cqw)] leading-none">
+                  {hasSaving ? <s className="opacity-45 decoration-1">{vnd(original)}</s> : null}
+                  {unitLabel ? <span className="font-medium opacity-60">{unitLabel}</span> : null}
+                </div>
+              ) : null}
+            </div>
           </div>
 
-          <div className="flex shrink-0 gap-1.5 @max-[250px]:self-end">
-            {availabilityUnknown ? (
+          {availabilityUnknown ? (
+            <div className="mt-[3.5cqw] flex h-9 items-center justify-end sm:h-10">
               <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#f0c3da] border-t-[#E85C9C]" />
-            ) : showWaitlist ? null : canBook ? (
-              <>
-                {onToggleSelect && !device.crossBranchOnly ? (
-                  <button
-                    type="button"
-                    onClick={handleToggleSelect}
-                    title={isSelected ? selectRemoveLabel : selectAddLabel}
-                    aria-label={isSelected ? selectRemoveLabel : selectAddLabel}
-                    aria-pressed={isSelected}
-                    className={`${iconBtn} ${
-                      isSelected
-                        ? "border-[#E85C9C] bg-[#fde8f0] text-[#c2417e]"
-                        : "border-[color-mix(in_srgb,var(--ink)_28%,transparent)] hover:border-[#E85C9C] hover:text-[#E85C9C]"
-                    }`}
-                  >
-                    <ShoppingCart size={16} strokeWidth={1.8} />
-                  </button>
-                ) : null}
+            </div>
+          ) : !showWaitlist && canBook ? (
+            <div className="mt-[3.5cqw] flex h-10 items-stretch gap-1.5">
+              {onToggleSelect && !device.crossBranchOnly ? (
                 <button
                   type="button"
-                  onClick={handleQuickBook}
-                  title={branchShort ? `Đặt tại ${branchShort}` : "Đặt ngay"}
-                  aria-label={branchShort ? `Đặt tại ${branchShort}` : "Đặt ngay"}
-                  className={`${iconBtn} border-[#E85C9C] bg-[#E85C9C] text-white hover:bg-[#d43487]`}
+                  onClick={handleToggleSelect}
+                  title={isSelected ? selectRemoveLabel : selectAddLabel}
+                  aria-label={isSelected ? selectRemoveLabel : selectAddLabel}
+                  aria-pressed={isSelected}
+                  className={`grid w-10 shrink-0 place-items-center border transition-colors duration-200 ${
+                    isSelected
+                      ? "border-[#E85C9C] bg-[#fde8f0] text-[#c2417e]"
+                      : "border-[color-mix(in_srgb,var(--ink)_28%,transparent)] hover:border-[#E85C9C] hover:text-[#E85C9C]"
+                  }`}
                 >
-                  <CalendarCheck size={16} strokeWidth={1.8} />
+                  <ShoppingCart size={16} strokeWidth={1.8} />
                 </button>
-              </>
-            ) : null}
-          </div>
+              ) : null}
+              <button
+                type="button"
+                onClick={handleQuickBook}
+                title={branchShort ? `Đặt tại ${branchShort}` : "Đặt máy"}
+                className="flex min-w-0 flex-1 items-center justify-center whitespace-nowrap border border-[#E85C9C] bg-[#E85C9C] px-2 text-[max(12px,5cqw)] font-semibold text-white transition-colors hover:bg-[#d43487]"
+              >
+                Đặt máy
+              </button>
+            </div>
+          ) : null}
+
         </div>
 
         {showWaitlist && !availabilityUnknown ? (
@@ -378,13 +379,24 @@ function TonalCardInner({
             })}
           </div>
         ) : null}
+        {/* Last line of every card (free or busy): outline button to this model's reviews. */}
+{feedbackHref ? (
+          <Link
+            to={feedbackHref}
+            onClick={(e) => e.stopPropagation()}
+            className="mx-[7cqw] mb-[5cqw] flex h-10 items-center justify-center gap-1.5 border border-[color-mix(in_srgb,var(--ink)_30%,transparent)] bg-white/70 text-[max(12px,5cqw)] font-semibold text-[var(--ink)] transition-colors hover:border-[#2b2523] hover:bg-[#2b2523] hover:text-white"
+          >
+            <MessageSquareText size={14} strokeWidth={1.7} className="shrink-0" aria-hidden />
+            <span>Xem feedback</span>
+          </Link>
+        ) : null}
       </div>
     </motion.div>
   );
 }
 
 function tonalPropsEqual(prev, next) {
-  const keys = ["isSelected", "selectAddLabel", "selectRemoveLabel", "isFocused", "index", "pickedLabel", "cardAnchorId"];
+  const keys = ["isSelected", "selectAddLabel", "selectRemoveLabel", "isFocused", "index", "pickedLabel", "cardAnchorId", "feedbackHref"];
   for (const k of keys) if (prev[k] !== next[k]) return false;
   const dk = [
     "modelKey", "isAvailable", "availabilityUnknown", "blockedBeforeRelease", "displayName",

@@ -77,6 +77,10 @@ export default function StylishTabs({ activeTab, setActiveTab, categories }) {
               </button>
             );
           })}
+          {/* Mobile 3-column grid: pad the last row so no grey gap shows. */}
+          {Array.from({ length: (3 - (categories.length % 3)) % 3 }).map((_, i) => (
+            <span key={`pad-${i}`} aria-hidden className="bg-white md:hidden" />
+          ))}
         </div>
       </div>
     </div>
