@@ -5,6 +5,7 @@ import { mkdirSync, writeFileSync, readFileSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { BRANCHES, branchToLocalBusiness } from "../src/data/localBusiness.js";
+import { TONAL_CARDS } from "../src/data/tonalCards.js";
 import {
   escapeHtml,
   renderHead,
@@ -383,25 +384,74 @@ function renderPriceCell(original) {
   return `<div class="price-cell"><span class="price-sale">${escapeHtml(formatVnd(sale))}</span><span class="price-was">${escapeHtml(formatVnd(original))}</span></div>`;
 }
 
-function renderPriceHero(original, unit = "/ngày") {
-  const sale = discountPrice(original);
-  if (!original || sale >= original) {
-    return `<span class="price-sale">${escapeHtml(formatVnd(original))}<small>${unit}</small></span>`;
+const TONAL_DEFAULT = { bg: "#f4f0ec", ink: "#2f2826" };
+const TONAL_BRAND_WORDS = /^(canon|fujifilm|fuji|sony|ricoh|dji|insta360|samsung|nikon|panasonic|lumix)\s+/i;
+
+/** Same giant word as the catalog TonalCard when a model has no art entry. */
+function tonalWord(name = "") {
+  if (/^\s*(lens|len)\b/i.test(name)) {
+    const zoom = name.match(/(\d{2,3})\s*-\s*(\d{2,3})\s*mm/i);
+    if (zoom) return `${zoom[1]}-${zoom[2]}`;
+    const prime = name.match(/(\d{2,3})\s*mm/i);
+    if (prime) return `${prime[1]}MM`;
   }
-  return `<span class="price-was">${escapeHtml(formatVnd(original))}</span><span class="price-sale">${escapeHtml(formatVnd(sale))}<small>${unit}</small></span>`;
+  const first = name.replace(TONAL_BRAND_WORDS, "").trim().split(/\s+/)[0] || name;
+  return first.replace(/[^0-9A-Za-z]/g, "").toUpperCase().slice(0, 5);
 }
 
-function renderMiniChip(label, original) {
-  const sale = discountPrice(original);
-  if (!original || sale >= original) {
-    return `<div class="price-mini-chip"><em>${escapeHtml(label)}</em><strong>${escapeHtml(formatVnd(original))}</strong></div>`;
-  }
-  return `<div class="price-mini-chip"><em>${escapeHtml(label)}</em><span class="price-was">${escapeHtml(formatVnd(original))}</span><strong>${escapeHtml(formatVnd(sale))}</strong></div>`;
+function shortK(v) {
+  return `${Math.round((v || 0) / 1000).toLocaleString("vi-VN")}k`;
 }
 
-function renderPriceCardImage(m) {
-  if (!m.image) return "";
-  return `<div class="price-card-photo" aria-hidden="true"><img src="${escapeHtml(m.image)}" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>`;
+function renderTonalMini(label, original) {
+  if (!original) return "";
+  const sale = discountPrice(original);
+  return `<div class="tonal-mini"><em>${escapeHtml(label)}</em><strong>${escapeHtml(formatVnd(Math.min(sale, original)))}</strong></div>`;
+}
+
+/** Thẻ giá kiểu catalog (TonalCard): chữ lớn sau ảnh tách nền, giá gốc gạch to + giá thật hồng. */
+function renderTonalPriceCard(m, searchText) {
+  const art = TONAL_CARDS[m.modelKey];
+  const tone = art || TONAL_DEFAULT;
+  const word = String(art?.word || tonalWord(m.displayName) || m.displayName).toUpperCase();
+  const imgSrc = art?.cut || m.image || "";
+  const isCutout = Boolean(art?.cut);
+  const fitW = isCutout && art?.w ? Number(art.w) : 0;
+  const original = m.priceOneDay || 0;
+  const sale = discountPrice(original);
+  const hasSaving = original > 0 && sale < original;
+  const bookHref = deviceBookHref(m, "bang-gia-thue-may-anh");
+  const wordSize = Math.min(46, 150 / Math.max(2, word.length)).toFixed(1);
+  const imgStyle = fitW ? ` style="width:${fitW}cqw;left:${((100 - fitW) / 2).toFixed(2)}cqw"` : "";
+  const img = imgSrc
+    ? `<img class="tonal-img${isCutout ? " is-cutout" : ""}${fitW ? " is-fit" : ""}" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(m.displayName)}" loading="lazy" decoding="async"${imgStyle} />`
+    : "";
+  const bigText = formatVnd(hasSaving ? original : sale || original);
+  const priceBlock = hasSaving
+    ? `<div class="tonal-was${bigText.length >= 10 ? " is-long" : ""}">${escapeHtml(bigText)}</div>
+        <div class="tonal-now-row"><span class="tonal-now">${escapeHtml(formatVnd(sale))}</span><span class="tonal-save">−${Math.round((original - sale) / 1000).toLocaleString("vi-VN")}k</span><span class="tonal-unit">/ ngày</span></div>`
+    : `<div class="tonal-was is-plain">${escapeHtml(bigText)}</div>
+        <div class="tonal-now-row"><span class="tonal-unit">/ ngày</span></div>`;
+
+  return `<div class="tonal-card" data-search="${escapeHtml(searchText)}" data-price="${sale || original || 0}" style="--tone-bg:${escapeHtml(tone.bg)};--tone-ink:${escapeHtml(tone.ink)}">
+      <a class="tonal-art" href="/${escapeHtml(m.slug)}/">
+        <span class="tonal-name">${escapeHtml(m.displayName)}</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:${wordSize}cqw">${escapeHtml(word)}</span>
+        ${img}
+      </a>
+      <div class="tonal-body">
+        ${priceBlock}
+        <div class="tonal-minis">
+          ${renderTonalMini("6 tiếng", m.priceSixHours)}
+          ${renderTonalMini("2 ngày", m.priceTwoDay)}
+          ${renderTonalMini("3 ngày", m.priceThreeDay)}
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/${escapeHtml(m.slug)}/">Chi tiết</a>
+          <a class="tonal-book" href="${escapeHtml(bookHref)}" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div>`;
 }
 
 function renderModelThumb(m) {
@@ -450,9 +500,9 @@ function renderPricePageScript() {
   }
   function applySort(){
     sections.forEach(function(sec){
-      var cardsWrap=sec.querySelector(".price-cards");
+      var cardsWrap=sec.querySelector(".tonal-grid");
       var tbody=sec.querySelector("tbody");
-      if(cardsWrap)sortSection(cardsWrap,".price-card");
+      if(cardsWrap)sortSection(cardsWrap,".tonal-card");
       if(tbody)sortSection(tbody,"tr");
     });
   }
@@ -531,35 +581,7 @@ function renderPriceIndexPage(models) {
       const searchKey = (m) =>
         `${m.displayName} ${m.brandLabel || ""} ${m.categoryName || ""}`.toLowerCase();
 
-      const mobileCards = list
-        .map((m) => {
-          const bookHref = deviceBookHref(m, "bang-gia-thue-may-anh");
-          const salePrice = discountPrice(m.priceOneDay);
-          return `<div class="price-card${m.image ? " has-img" : ""}" data-search="${escapeHtml(searchKey(m))}" data-price="${salePrice || m.priceOneDay || 0}">
-            <a class="price-card-link" href="/${escapeHtml(m.slug)}/">
-              <div class="price-card-inner">
-                ${renderPriceCardImage(m)}
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">${escapeHtml(m.displayName)}</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero">${renderPriceHero(m.priceOneDay)}</div>
-                  <div class="price-chip-row">
-                    ${renderMiniChip("6 tiếng", m.priceSixHours)}
-                    ${renderMiniChip("2 ngày", m.priceTwoDay)}
-                    ${renderMiniChip("3 ngày", m.priceThreeDay)}
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/${escapeHtml(m.slug)}/">Chi tiết</a>
-              <a class="price-card-book" href="${escapeHtml(bookHref)}" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div>`;
-        })
-        .join("");
+      const cards = list.map((m) => renderTonalPriceCard(m, searchKey(m))).join("");
 
       const rows = list
         .map((m) => {
@@ -578,21 +600,24 @@ function renderPriceIndexPage(models) {
       const accent = brandAccentClass(brand);
       return `<section class="brand-section ${accent}" id="brand-${escapeHtml(slug)}" data-brand="${escapeHtml(slug)}">
         <h2>${escapeHtml(brand)} <span class="brand-count">${list.length} model</span></h2>
-        <div class="price-cards">${mobileCards}</div>
-        <div class="price-table-wrap price-table-desktop">
-          <table class="price-table">
-            <thead><tr><th>Model</th><th>6 tiếng</th><th>1 ngày</th><th>2 ngày</th><th>3 ngày</th><th></th></tr></thead>
-            <tbody>${rows}</tbody>
-          </table>
-        </div>
+        <div class="tonal-grid">${cards}</div>
+        <details class="price-table-details">
+          <summary>Bảng so sánh ${escapeHtml(brand)} · 6 tiếng / 1 ngày / 2 ngày / 3 ngày</summary>
+          <div class="price-table-wrap">
+            <table class="price-table">
+              <thead><tr><th>Model</th><th>6 tiếng</th><th>1 ngày</th><th>2 ngày</th><th>3 ngày</th><th></th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </details>
       </section>`;
     })
     .join("");
 
   const brandJump = brands
-    .map(({ brand }) => {
+    .map(({ brand, models: list }) => {
       const slug = brandSlug(brand);
-      return `<button type="button" data-brand="${escapeHtml(slug)}">${escapeHtml(brand)}</button>`;
+      return `<button type="button" data-brand="${escapeHtml(slug)}">${escapeHtml(brand)} <span>${list.length}</span></button>`;
     })
     .join("");
 
@@ -624,19 +649,36 @@ function renderPriceIndexPage(models) {
         { label: "Bảng giá thuê máy ảnh", href: `${path}/` },
       ])}
       <article class="seo-hero price-index">
-        <h1>Bảng giá thuê máy ảnh FAO</h1>
-        <div class="price-promo-banner">
-          <span class="price-promo-badge">-20%</span>
-          <span>Giá đặt online T2–T6 · đã áp dụng ưu đãi trên bảng</span>
-        </div>
-        <p class="price-meta-line">${models.length} model · <strong>${escapeHtml(formatVnd(minSale))} – ${escapeHtml(formatVnd(maxSale))}/ngày</strong> <span style="opacity:.75">(giá gốc ${escapeHtml(formatVnd(minPrice))} – ${escapeHtml(formatVnd(maxPrice))})</span></p>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500&display=swap" />
+        <header class="price-hero">
+          <p class="price-kicker">FAO Camera · TP.HCM<span> · giá lấy trực tiếp từ catalog</span></p>
+          <h1>Bảng giá thuê máy ảnh FAO</h1>
+          <div class="price-stats">
+            <div class="price-stat">
+              <em>Số model</em>
+              <strong>${models.length}</strong>
+              <small>${brands.length} hãng</small>
+            </div>
+            <div class="price-stat">
+              <em>Giá / ngày</em>
+              <strong>${escapeHtml(shortK(minSale))} – ${escapeHtml(shortK(maxSale))}</strong>
+              <small>giá gốc ${escapeHtml(formatVnd(minPrice))} – ${escapeHtml(formatVnd(maxPrice))}</small>
+            </div>
+            <div class="price-stat is-promo">
+              <em>Ưu đãi</em>
+              <strong>−20%</strong>
+              <small>đặt online T2–T6 · đã trừ trên bảng</small>
+            </div>
+          </div>
+        </header>
         <div class="price-toolbar" id="price-toolbar">
           <div class="price-toolbar-row">
             <input type="search" id="price-search" placeholder="Tìm model (VD: G7X, X100V, R50)…" autocomplete="off" enterkeyhint="search" />
             <button type="button" id="price-sort" class="price-sort-btn" data-sort="default" aria-label="Sắp xếp theo giá">Giá ↕</button>
           </div>
           <div class="brand-jump" role="tablist" aria-label="Lọc theo hãng">
-            <button type="button" class="active" data-brand="all">Tất cả</button>
+            <button type="button" class="active" data-brand="all">Tất cả <span>${models.length}</span></button>
             ${brandJump}
           </div>
         </div>

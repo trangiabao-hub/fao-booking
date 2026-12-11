@@ -117,14 +117,35 @@ export function trackBookingCheckoutStart(device, meta) {
     eventType: "BOOKING_CHECKOUT_START",
     path: "/catalog",
     deviceId: device.id ?? null,
-    modelKey: device.modelKey || "",
+    modelKey: device.modelKey || device.model_key || "",
     deviceLabel: device.displayName || device.name || "",
     metaExtra: meta || null,
   });
 }
 
 /** Đơn thanh toán thành công (PAID) — dùng attribution đã lưu để báo cáo SEO/blog. */
+const PAID_TRACKED_KEY = "fao_booking_paid_tracked";
+
+/** true nếu đơn này đã được ghi BOOKING_ORDER_PAID trên trình duyệt này (F5 / mở lại /payment-status). */
+function claimPaidOrderOnce(orderRef) {
+  if (orderRef == null || orderRef === "") return true;
+  const key = String(orderRef);
+  try {
+    const raw = localStorage.getItem(PAID_TRACKED_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    const seen = Array.isArray(list) ? list : [];
+    if (seen.includes(key)) return false;
+    seen.push(key);
+    localStorage.setItem(PAID_TRACKED_KEY, JSON.stringify(seen.slice(-50)));
+    return true;
+  } catch {
+    return true;
+  }
+}
+
 export function trackBookingOrderPaid(details = {}) {
+  const orderRef = details.orderIdNew || details.orderCode;
+  if (!claimPaidOrderOnce(orderRef)) return;
   trackBookingEvent({
     eventType: "BOOKING_ORDER_PAID",
     path: "/payment-status",
@@ -139,7 +160,6 @@ export function trackBookingOrderPaid(details = {}) {
 
   // eventId trùng với sự kiện Purchase server-side bắn từ webhook PayOS (PaymentService) để
   // Meta tự dedup — không đếm trùng nếu cả hai đường cùng tới.
-  const orderRef = details.orderIdNew || details.orderCode;
   trackMetaPurchase(
     {
       value: details.total ?? undefined,

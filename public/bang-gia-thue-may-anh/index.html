@@ -311,75 +311,84 @@
   .related-devices a span{font-size:.8125rem;color:var(--brand);font-weight:700}
 
   /* —— Bảng giá mobile-first —— */
-  .price-index h1{font-size:clamp(1.35rem,4.5vw,2.1rem);margin-bottom:8px;letter-spacing:-.02em}
-  .price-promo-banner{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:10px 14px;background:linear-gradient(135deg,#fff1f8,#fef3c7);border:1px solid #fbcfe8;border-radius:12px;font-size:.875rem;font-weight:600;color:#9d174d;line-height:1.35}
-  .price-promo-badge{flex-shrink:0;background:var(--brand);color:#fff;font-size:.8125rem;font-weight:900;padding:5px 10px;border-radius:8px;letter-spacing:.02em}
-  .price-meta-line{font-size:.9375rem;color:var(--muted);margin-bottom:14px;line-height:1.45}
-  .price-meta-line strong{color:var(--brand);font-weight:800}
-  .price-toolbar{position:sticky;top:var(--header-h,57px);z-index:40;background:var(--bg);padding:10px 0 12px;margin-bottom:18px;border-bottom:1px solid var(--line)}
-  .price-toolbar-row{display:flex;gap:8px;margin-bottom:12px}
-  .price-toolbar input[type=search]{flex:1;min-width:0;width:100%;padding:13px 14px 13px 40px;border:1px solid var(--line);border-radius:14px;font-size:1.0625rem;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3-3'/%3E%3C/svg%3E") 13px center no-repeat;margin-bottom:0}
-  .price-toolbar input[type=search]:focus{outline:2px solid var(--brand-soft);border-color:var(--brand)}
-  .price-sort-btn{flex-shrink:0;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:.8125rem;font-weight:700;padding:0 16px;border-radius:14px;cursor:pointer;white-space:nowrap}
-  .price-sort-btn.active{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+  .price-index h1{font-size:clamp(1.6rem,5vw,2.5rem);font-weight:800;margin:0 0 16px;letter-spacing:-.03em;line-height:1.1;color:#2b2523}
+  .price-kicker{margin:0 0 8px;font-size:.6875rem;font-weight:700;text-transform:uppercase;letter-spacing:.2em;color:#E85C9C}
+  .price-hero{margin-bottom:6px}
+  .price-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#2b2523;color:#fff;border-bottom:4px solid #E85C9C}
+  .price-stat{padding:14px 12px 13px;min-width:0}
+  .price-stat+.price-stat{border-left:1px solid rgba(255,255,255,.16)}
+  .price-stat em{display:block;font-style:normal;font-size:.625rem;font-weight:700;text-transform:uppercase;letter-spacing:.16em;color:#FF9FCA;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .price-stat strong{display:block;font-family:Oswald,"Arial Narrow",sans-serif;font-weight:500;font-size:clamp(1.35rem,5.4vw,2.1rem);line-height:1;letter-spacing:.01em;white-space:nowrap}
+  .price-stat small{display:block;margin-top:6px;font-size:.6875rem;line-height:1.35;color:rgba(255,255,255,.6)}
+  .price-stat.is-promo strong{color:#FF9FCA}
+  @media(max-width:520px){.price-kicker span{display:none}}
+  @media(min-width:768px){.price-stat{padding:18px 22px 16px}.price-stat small{font-size:.75rem}}
+  .price-toolbar{position:sticky;top:var(--header-h,57px);z-index:40;background:var(--bg);padding:12px 0;margin-bottom:18px;border-bottom:1px solid rgba(43,37,35,.12)}
+  .price-toolbar-row{display:flex;gap:8px;margin-bottom:10px}
+  .price-toolbar input[type=search]{flex:1;min-width:0;width:100%;height:46px;padding:0 14px 0 40px;border:1px solid rgba(43,37,35,.18);border-radius:0;font-size:1rem;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%232b2523' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3-3'/%3E%3C/svg%3E") 13px center no-repeat;margin-bottom:0;color:#2b2523}
+  .price-toolbar input[type=search]:focus{outline:none;border-color:#2b2523;box-shadow:0 0 0 3px rgba(232,92,156,.18)}
+  .price-sort-btn{flex-shrink:0;height:46px;border:1px solid #2b2523;background:#fff;color:#2b2523;font-size:.8125rem;font-weight:700;padding:0 16px;border-radius:0;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+  .price-sort-btn:hover,.price-sort-btn.active{background:#2b2523;color:#fff}
   .price-empty-state{text-align:center;padding:28px 16px;color:var(--muted);font-size:.9375rem}
   .price-empty-state a{color:var(--brand);font-weight:700;text-decoration:underline}
-  .brand-jump{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .brand-jump{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .brand-jump::-webkit-scrollbar{display:none}
-  .brand-jump button{flex-shrink:0;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:.8125rem;font-weight:700;padding:9px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
-  .brand-jump button.active,.brand-jump button:hover{background:var(--brand);border-color:var(--brand);color:#fff}
-  .price-cards{display:grid;gap:10px;margin-bottom:4px}
-  .price-card{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;color:inherit;transition:border-color .15s,box-shadow .15s,transform .15s;position:relative;overflow:hidden}
-  .price-card::before{content:"";position:absolute;top:0;left:0;bottom:0;width:4px;background:var(--brand);opacity:.9;z-index:2}
-  .price-card-link{display:block;text-decoration:none!important;color:inherit}
-  .price-card-inner{display:grid;grid-template-columns:minmax(0,1fr);min-height:100%}
-  .price-card.has-img .price-card-inner{grid-template-columns:minmax(88px,30%) minmax(0,1fr)}
-  .price-card:hover{border-color:#fbcfe8;box-shadow:var(--shadow);transform:translateY(-1px)}
-  .price-card:not(.has-img) .price-card-body{padding:16px 16px 16px 20px}
-  .price-card-photo{display:flex;align-items:center;justify-content:center;padding:14px 10px;background:linear-gradient(165deg,#fafafa 0%,var(--brand-soft) 100%);border-right:1px solid var(--line);position:relative;min-height:128px}
-  .price-card-photo::after{content:"";position:absolute;inset:10px 8px;border:1px dashed rgba(232,92,156,.18);border-radius:12px;pointer-events:none}
-  .price-card-photo img{width:100%;max-width:92px;max-height:96px;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(15,23,42,.12));transition:transform .2s ease}
-  .price-card:hover .price-card-photo img{transform:scale(1.04)}
-  .price-card-body{display:flex;flex-direction:column;justify-content:center;padding:14px 14px 14px 12px;min-width:0;position:relative;z-index:1}
-  .price-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
-  .price-card-name{font-weight:800;font-size:1.0625rem;color:var(--ink);line-height:1.3;flex:1;min-width:0}
-  .price-disc-badge{flex-shrink:0;font-size:.6875rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:4px 8px;border-radius:6px;background:var(--brand-soft);color:var(--brand)}
-  .price-card-hero{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 10px;margin-bottom:12px}
+  .brand-jump button{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(43,37,35,.18);background:#fff;color:#2b2523;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:8px 12px;border-radius:0;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+  .brand-jump button span{font-weight:600;letter-spacing:0;opacity:.5}
+  .brand-jump button:hover{border-color:#2b2523}
+  .brand-jump button.active{background:#2b2523;border-color:#2b2523;color:#fff}
+  .brand-jump button.active span{color:#FF9FCA;opacity:1}
+  .tonal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:rgba(43,37,35,.1);border:1px solid rgba(43,37,35,.1);margin-bottom:10px}
+  @media(min-width:768px){.tonal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(min-width:1100px){.tonal-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .tonal-card{container-type:inline-size;display:flex;flex-direction:column;color:var(--tone-ink);background:radial-gradient(ellipse 75% 55% at 50% 50%,color-mix(in srgb,var(--tone-bg) 70%,#fff) 0%,var(--tone-bg) 80%)}
+  .tonal-art{position:relative;display:block;aspect-ratio:5/4.6;overflow:hidden;color:inherit;text-decoration:none!important}
+  .tonal-name{position:absolute;left:7cqw;right:7cqw;top:6.5cqw;z-index:2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:max(9px,3.6cqw);font-weight:500;text-transform:uppercase;letter-spacing:.24em;opacity:.8}
+  .tonal-word{position:absolute;inset-inline:0;top:14cqw;text-align:center;white-space:nowrap;font-family:Oswald,"Arial Narrow",sans-serif;font-weight:500;text-transform:uppercase;line-height:.8;color:color-mix(in srgb,var(--tone-bg) 88%,var(--tone-ink))}
+  .tonal-img{position:absolute;bottom:3%;left:8%;width:84%;height:50%;object-fit:contain;object-position:bottom;mix-blend-mode:multiply;transition:transform .5s}
+  .tonal-img.is-cutout{mix-blend-mode:normal;filter:drop-shadow(0 3cqw 3cqw rgba(20,15,10,.28))}
+  .tonal-img.is-fit{height:auto}
+  .tonal-card:hover .tonal-img{transform:translateY(-1.5cqw)}
+  .tonal-body{margin:0 7cqw;padding:4.5cqw 0;border-top:1px solid color-mix(in srgb,var(--tone-ink) 18%,transparent);display:flex;flex-direction:column;flex:1}
+  .tonal-was{font-size:max(17px,8.6cqw);font-weight:600;letter-spacing:-.045em;line-height:1;white-space:nowrap;text-decoration:line-through;text-decoration-thickness:.07em;opacity:.5}
+  .tonal-was.is-long{font-size:max(15px,7cqw)}
+  .tonal-was.is-plain{text-decoration:none;opacity:1}
+  .tonal-now-row{display:flex;align-items:baseline;gap:6px;margin-top:1.4cqw;white-space:nowrap;line-height:1}
+  .tonal-now{font-size:max(14px,6.2cqw);font-weight:700;letter-spacing:-.03em;color:#E85C9C}
+  .tonal-save{align-self:center;background:#fde8f0;color:#c2417e;font-size:max(11px,4.2cqw);font-weight:700;padding:.6cqw 1.4cqw}
+  .tonal-unit{font-size:max(10px,3.8cqw);font-weight:500;opacity:.6}
+  .tonal-minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:4cqw;background:color-mix(in srgb,var(--tone-ink) 14%,transparent)}
+  .tonal-mini{background:color-mix(in srgb,var(--tone-bg) 55%,#fff);padding:2cqw 1cqw;text-align:center;min-width:0}
+  .tonal-mini em{display:block;font-style:normal;font-size:max(9px,2.9cqw);font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.6}
+  .tonal-mini strong{display:block;font-size:max(11px,3.7cqw);font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+  @container (max-width:240px){
+    .tonal-minis{grid-template-columns:1fr}
+    .tonal-mini{display:flex;align-items:baseline;justify-content:space-between;gap:4px;padding:3px 6px;text-align:left}
+    .tonal-actions{flex-direction:column}
+  }
+  .tonal-actions{display:flex;gap:1.6cqw;margin-top:3.5cqw}
+  .tonal-actions a{flex:1;display:flex;align-items:center;justify-content:center;min-height:38px;font-size:max(12px,3.8cqw);font-weight:700;text-decoration:none!important;border:1px solid #2b2523;transition:background .2s,color .2s}
+  .tonal-detail{background:transparent;color:#2b2523!important}
+  .tonal-detail:hover{background:#2b2523;color:#fff!important}
+  .tonal-book{background:#E85C9C;border-color:#E85C9C!important;color:#fff!important}
+  .tonal-book:hover{filter:brightness(1.06)}
+  .price-table-details{margin-top:6px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+  .price-table-details summary{padding:10px 14px;font-size:.8125rem;font-weight:700;color:var(--muted);cursor:pointer}
+  .price-table-details[open] summary{border-bottom:1px solid var(--line)}
+  .price-table-details .price-table-wrap{margin:0;overflow-x:auto}
   .price-was{font-size:.9375rem;color:var(--muted);text-decoration:line-through;font-weight:600}
   .price-sale{font-weight:900;font-size:clamp(1.35rem,5vw,1.6rem);color:var(--brand);letter-spacing:-.02em;line-height:1}
   .price-sale small{font-size:.75rem;font-weight:700;color:var(--muted);margin-left:2px}
-  .price-chip-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  .price-mini-chip{min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center}
-  .price-mini-chip em{display:block;font-style:normal;font-size:.625rem;font-weight:700;text-transform:uppercase;letter-spacing:.02em;color:var(--muted);margin-bottom:4px}
-  .price-mini-chip strong{display:block;font-size:clamp(.75rem,3.4vw,.875rem);font-weight:800;color:var(--ink);line-height:1.2;overflow-wrap:break-word}
-  .price-mini-chip .price-was{display:block;font-size:.625rem;margin-bottom:2px;overflow-wrap:break-word}
-  .price-card-actions{display:flex;gap:8px;padding:0 14px 14px;position:relative;z-index:1}
-  .price-card-detail{flex:1;text-align:center;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--muted)!important;font-size:.8125rem;font-weight:700;text-decoration:none!important}
-  .price-card-book{flex:1;text-align:center;padding:9px 10px;border-radius:10px;background:var(--brand);color:#fff!important;font-size:.8125rem;font-weight:800;text-decoration:none!important}
-  .price-card-detail:hover{border-color:var(--brand);color:var(--brand)!important}
-  .price-card-book:hover{opacity:.9}
   .brand-section{margin-bottom:28px;scroll-margin-top:calc(var(--header-h,57px) + 108px)}
-  .brand-section h2{font-size:.875rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:12px;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;gap:8px}
-  .brand-section h2::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--brand-accent,var(--brand));flex-shrink:0}
-  .brand-section h2 .brand-count{font-size:.75rem;font-weight:600;color:var(--muted);margin-left:auto;text-transform:none;letter-spacing:0}
+  .brand-section h2{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;padding:0 0 10px 14px;position:relative;border-bottom:1px solid rgba(43,37,35,.12);font-size:1.0625rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#2b2523}
+  .brand-section h2::before{content:"";position:absolute;left:0;top:.2em;width:4px;height:1em;background:#E85C9C}
+  .brand-section h2 .brand-count{font-size:.8125rem;font-weight:500;color:#9a8f8b;text-transform:none;letter-spacing:0}
   .brand-accent-fujifilm{--brand-accent:#059669;--photo-bg:#ecfdf5}
-  .brand-accent-fujifilm .price-card::before{background:#059669}
-  .brand-accent-fujifilm .price-card-photo{background:linear-gradient(165deg,#fafafa 0%,var(--photo-bg) 100%)}
   .brand-accent-canon{--brand-accent:#dc2626;--photo-bg:#fef2f2}
-  .brand-accent-canon .price-card::before{background:#dc2626}
-  .brand-accent-canon .price-card-photo{background:linear-gradient(165deg,#fafafa 0%,var(--photo-bg) 100%)}
   .brand-accent-sony{--brand-accent:#2563eb;--photo-bg:#eff6ff}
-  .brand-accent-sony .price-card::before{background:#2563eb}
-  .brand-accent-sony .price-card-photo{background:linear-gradient(165deg,#fafafa 0%,var(--photo-bg) 100%)}
   .brand-accent-dji{--brand-accent:#0f172a;--photo-bg:#f1f5f9}
-  .brand-accent-dji .price-card::before{background:#0f172a}
-  .brand-accent-dji .price-card-photo{background:linear-gradient(165deg,#fafafa 0%,var(--photo-bg) 100%)}
   .brand-accent-insta-360{--brand-accent:#7c3aed;--photo-bg:#f5f3ff}
-  .brand-accent-insta-360 .price-card::before{background:#7c3aed}
-  .brand-accent-insta-360 .price-card-photo{background:linear-gradient(165deg,#fafafa 0%,var(--photo-bg) 100%)}
   .brand-accent-ricoh{--brand-accent:#b45309;--photo-bg:#fffbeb}
-  .brand-accent-ricoh .price-card::before{background:#b45309}
-  .brand-accent-ricoh .price-card-photo{background:linear-gradient(165deg,#fafafa 0%,var(--photo-bg) 100%)}
   table.price-table .price-cell{display:flex;flex-direction:column;gap:2px}
   table.price-table .price-cell .price-sale{font-size:.9375rem;font-weight:800;color:var(--brand)}
   table.price-table .price-cell .price-was{font-size:.6875rem}
@@ -398,13 +407,10 @@
   @media(max-width:767px){
     .price-index .breadcrumb{display:none}
     main{padding:14px 0 48px}
-    .price-table-desktop{display:none!important}
     .price-index .cta-panel{margin-top:24px;padding:24px 20px}
   }
   @media(min-width:768px){
-    .price-cards{display:none}
     .price-toolbar input[type=search]{max-width:400px}
-    .price-promo-banner{font-size:.9375rem}
   }
 </style>
 </head>
@@ -432,382 +438,353 @@
     <div class="wrap">
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Trang chủ</a> <span aria-hidden="true">/</span> <span aria-current="page">Bảng giá thuê máy ảnh</span></nav>
       <article class="seo-hero price-index">
-        <h1>Bảng giá thuê máy ảnh FAO</h1>
-        <div class="price-promo-banner">
-          <span class="price-promo-badge">-20%</span>
-          <span>Giá đặt online T2–T6 · đã áp dụng ưu đãi trên bảng</span>
-        </div>
-        <p class="price-meta-line">44 model · <strong>64.000đ – 400.000đ/ngày</strong> <span style="opacity:.75">(giá gốc 80.000đ – 500.000đ)</span></p>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500&display=swap" />
+        <header class="price-hero">
+          <p class="price-kicker">FAO Camera · TP.HCM<span> · giá lấy trực tiếp từ catalog</span></p>
+          <h1>Bảng giá thuê máy ảnh FAO</h1>
+          <div class="price-stats">
+            <div class="price-stat">
+              <em>Số model</em>
+              <strong>44</strong>
+              <small>5 hãng</small>
+            </div>
+            <div class="price-stat">
+              <em>Giá / ngày</em>
+              <strong>64k – 400k</strong>
+              <small>giá gốc 80.000đ – 500.000đ</small>
+            </div>
+            <div class="price-stat is-promo">
+              <em>Ưu đãi</em>
+              <strong>−20%</strong>
+              <small>đặt online T2–T6 · đã trừ trên bảng</small>
+            </div>
+          </div>
+        </header>
         <div class="price-toolbar" id="price-toolbar">
           <div class="price-toolbar-row">
             <input type="search" id="price-search" placeholder="Tìm model (VD: G7X, X100V, R50)…" autocomplete="off" enterkeyhint="search" />
             <button type="button" id="price-sort" class="price-sort-btn" data-sort="default" aria-label="Sắp xếp theo giá">Giá ↕</button>
           </div>
           <div class="brand-jump" role="tablist" aria-label="Lọc theo hãng">
-            <button type="button" class="active" data-brand="all">Tất cả</button>
-            <button type="button" data-brand="fujifilm">Fujifilm</button><button type="button" data-brand="canon">Canon</button><button type="button" data-brand="sony">Sony</button><button type="button" data-brand="dji">DJI</button><button type="button" data-brand="ricoh">Ricoh</button>
+            <button type="button" class="active" data-brand="all">Tất cả <span>44</span></button>
+            <button type="button" data-brand="fujifilm">Fujifilm <span>16</span></button><button type="button" data-brand="canon">Canon <span>18</span></button><button type="button" data-brand="sony">Sony <span>4</span></button><button type="button" data-brand="dji">DJI <span>5</span></button><button type="button" data-brand="ricoh">Ricoh <span>1</span></button>
           </div>
         </div>
         <p class="price-empty-state" id="price-empty" hidden>Không tìm thấy model phù hợp. Thử từ khóa khác hoặc <a href="/catalog">xem toàn bộ catalog</a>.</p>
         <section class="brand-section brand-accent-fujifilm" id="brand-fujifilm" data-brand="fujifilm">
         <h2>Fujifilm <span class="brand-count">16 model</span></h2>
-        <div class="price-cards"><div class="price-card has-img" data-search="fujifilm instax mini evo fujifilm fujifilm" data-price="112000">
-            <a class="price-card-link" href="/thue-may-anh-fujifilm-isev/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/0/f8e32d40-21de-4451-8d95-2e98cafaa31d.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Fujifilm Instax Mini Evo</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">140.000đ</span><span class="price-sale">112.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">100.000đ</span><strong>80.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">250.000đ</span><strong>200.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">360.000đ</span><strong>288.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-fujifilm-isev/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=ISEV&amp;q=ISEV&amp;focusModel=fujifilminstaxminievo&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="fujifilm xs20 fujifilm fujifilm" data-price="360000">
-            <a class="price-card-link" href="/thue-may-anh-fujifilm-xs20/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/60/e437b226-f62f-485c-871e-7bd37485aeec.webp" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Fujifilm XS20</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">450.000đ</span><span class="price-sale">360.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">380.000đ</span><strong>304.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">860.000đ</span><strong>688.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">1.200.000đ</span><strong>960.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-fujifilm-xs20/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=XS20&amp;q=XS20&amp;focusModel=fujifilmxs20&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="fujifilm xs20 + sigma 18-50mm f/2.8 fujifilm fujifilm" data-price="400000">
-            <a class="price-card-link" href="/thue-may-anh-fujifilm-xs20sm/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/0/67c4cbf0-d02b-4354-b377-d4a296e92f78.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Fujifilm XS20 + Sigma 18-50mm f/2.8</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">500.000đ</span><span class="price-sale">400.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">430.000đ</span><strong>344.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">940.000đ</span><strong>752.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">1.330.000đ</span><strong>1.064.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-fujifilm-xs20sm/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=XS20SM&amp;q=XS20SM&amp;focusModel=fujifilmxs20%2Bsigma18-50mmf%2F2.8&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="fujifilm x100v fujifilm fujifilm" data-price="360000">
-            <a class="price-card-link" href="/thue-may-anh-fujifilm-x100v/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/0/2a97e66a-dd03-47ee-a5c7-311ee93a1a0b.png" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Fujifilm X100V</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">450.000đ</span><span class="price-sale">360.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">360.000đ</span><strong>288.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">860.000đ</span><strong>688.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">1.200.000đ</span><strong>960.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-fujifilm-x100v/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=X100V&amp;q=X100V&amp;focusModel=fujifilmx100v&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="fujifilm xs10 fujifilm fujifilm" data-price="280000">
-            <a class="price-card-link" href="/thue-may-anh-fujifilm-xs10/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/4/abf51987-2682-4f03-9cc2-32ec0524bc15.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Fujifilm XS10</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">350.000đ</span><span class="price-sale">280.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">290.000đ</span><strong>232.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">670.000đ</span><strong>536.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">1.000.000đ</span><strong>800.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-fujifilm-xs10/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=XS10&amp;q=XS10&amp;focusModel=fujifilmxs10&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="fujifilm xt30 fujifilm fujifilm" data-price="280000">
-            <a class="price-card-link" href="/thue-may-anh-fujifilm-xt30-ii/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/7/5bb7c051-3abe-4b59-b0a7-f0d15d26084e.webp" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Fujifilm XT30</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">350.000đ</span><span class="price-sale">280.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">290.000đ</span><strong>232.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">670.000đ</span><strong>536.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">1.000.000đ</span><strong>800.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-fujifilm-xt30-ii/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=XT30&amp;q=XT30&amp;focusModel=fujifilmxt30&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="fujifilm xt30 fujifilm fujifilm" data-price="240000">
-            <a class="price-card-link" href="/thue-may-anh-fujifilm-xt30m1/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/0/457ab4c3-963b-4e63-95d8-b429cd3096d6.webp" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Fujifilm XT30</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">300.000đ</span><span class="price-sale">240.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">250.000đ</span><strong>200.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">560.000đ</span><strong>448.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">820.000đ</span><strong>656.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-fujifilm-xt30m1/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=XT30M1&amp;q=XT30M1&amp;focusModel=fujifilmxt30&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="fujifilm xm5 fujifilm fujifilm" data-price="240000">
-            <a class="price-card-link" href="/thue-may-anh-fujifilm-xm5/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/64/4751d539-e3b2-4516-82c6-9897c4b369ca.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Fujifilm XM5</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">300.000đ</span><span class="price-sale">240.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">250.000đ</span><strong>200.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">560.000đ</span><strong>448.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">790.000đ</span><strong>632.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-fujifilm-xm5/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=XM5&amp;q=XM5&amp;focusModel=fujifilmxm5&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="fujifilm x100f fujifilm fujifilm" data-price="224000">
-            <a class="price-card-link" href="/thue-may-anh-fujifilm-x100f/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/0/0662eae3-98b5-497a-8725-2812fb0bc050.png" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Fujifilm X100F</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">280.000đ</span><span class="price-sale">224.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">220.000đ</span><strong>176.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">460.000đ</span><strong>368.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">660.000đ</span><strong>528.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-fujifilm-x100f/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=X100F&amp;q=X100F&amp;focusModel=fujifilmx100f&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="fujifilm xt20 fujifilm fujifilm" data-price="184000">
-            <a class="price-card-link" href="/thue-may-anh-fujifilm-xt20/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/56/f32c28a9-332b-427d-9bad-046e8d892ee8.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Fujifilm XT20</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">230.000đ</span><span class="price-sale">184.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">180.000đ</span><strong>144.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">430.000đ</span><strong>344.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">600.000đ</span><strong>480.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-fujifilm-xt20/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=XT20&amp;q=XT20&amp;focusModel=fujifilmxt20&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="fujifilm xt10 fujifilm fujifilm" data-price="160000">
-            <a class="price-card-link" href="/thue-may-anh-fujifilm-xt10/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/161/0a322ddc-128c-41c7-828d-7663b22035c3.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Fujifilm XT10</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">200.000đ</span><span class="price-sale">160.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">160.000đ</span><strong>128.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">350.000đ</span><strong>280.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">480.000đ</span><strong>384.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-fujifilm-xt10/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=XT10&amp;q=XT10&amp;focusModel=fujifilmxt10&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="fujifilm xt200 fujifilm fujifilm" data-price="192000">
-            <a class="price-card-link" href="/thue-may-anh-fujifilm-xt200/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/13/dd9eeb11-db4b-4bb2-a2cc-fcf0fe56e3a1.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Fujifilm XT200</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">240.000đ</span><span class="price-sale">192.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">180.000đ</span><strong>144.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">420.000đ</span><strong>336.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">680.000đ</span><strong>544.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-fujifilm-xt200/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=XT200&amp;q=XT200&amp;focusModel=fujifilmxt200&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="fujifilm xt100 fujifilm fujifilm" data-price="160000">
-            <a class="price-card-link" href="/thue-may-anh-fujifilm-xt100/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/16/0d16f7e3-a981-44fc-8def-4ae13c5b2297.png" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Fujifilm XT100</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">200.000đ</span><span class="price-sale">160.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">160.000đ</span><strong>128.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">380.000đ</span><strong>304.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">560.000đ</span><strong>448.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-fujifilm-xt100/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=XT100&amp;q=XT100&amp;focusModel=fujifilmxt100&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="fujifilm x-a3 fujifilm fujifilm" data-price="120000">
-            <a class="price-card-link" href="/thue-may-anh-fujifilm-xa3/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/0/353f61c7-58bb-4e48-84fa-e6354b5828c1.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Fujifilm X-A3</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">150.000đ</span><span class="price-sale">120.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">110.000đ</span><strong>88.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">280.000đ</span><strong>224.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">410.000đ</span><strong>328.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-fujifilm-xa3/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=XA3&amp;q=XA3&amp;focusModel=fujifilmx-a3&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="fujifilm x-a5 fujifilm fujifilm" data-price="128000">
-            <a class="price-card-link" href="/thue-may-anh-fujifilm-xa5/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/14/5225cf05-b641-4b85-8739-db0fa4257151.jpeg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Fujifilm X-A5</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">160.000đ</span><span class="price-sale">128.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">120.000đ</span><strong>96.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">300.000đ</span><strong>240.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">430.000đ</span><strong>344.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-fujifilm-xa5/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=XA5&amp;q=XA5&amp;focusModel=fujifilmx-a5&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="fujifilm xt30 fujifilm fujifilm" data-price="256000">
-            <a class="price-card-link" href="/thue-may-anh-fujifilm-xt30-ii-15-45/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/0/cf7de71f-1f1c-4ce6-9852-778065a4e05b.webp" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Fujifilm XT30</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">320.000đ</span><span class="price-sale">256.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">270.000đ</span><strong>216.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">600.000đ</span><strong>480.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">870.000đ</span><strong>696.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-fujifilm-xt30-ii-15-45/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=XT301545&amp;q=XT301545&amp;focusModel=fujifilmxt30&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div></div>
-        <div class="price-table-wrap price-table-desktop">
-          <table class="price-table">
-            <thead><tr><th>Model</th><th>6 tiếng</th><th>1 ngày</th><th>2 ngày</th><th>3 ngày</th><th></th></tr></thead>
-            <tbody><tr data-search="fujifilm instax mini evo fujifilm fujifilm" data-price="112000">
+        <div class="tonal-grid"><div class="tonal-card" data-search="fujifilm instax mini evo fujifilm fujifilm" data-price="112000" style="--tone-bg:#ead8db;--tone-ink:#4a2632">
+      <a class="tonal-art" href="/thue-may-anh-fujifilm-isev/">
+        <span class="tonal-name">Fujifilm Instax Mini Evo</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:46.0cqw">EVO</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/ISEV.webp" alt="Fujifilm Instax Mini Evo" loading="lazy" decoding="async" style="width:57.7cqw;left:21.15cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">140.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">112.000đ</span><span class="tonal-save">−28k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>80.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>200.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>288.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-fujifilm-isev/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=ISEV&amp;q=ISEV&amp;focusModel=fujifilminstaxminievo&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="fujifilm xs20 fujifilm fujifilm" data-price="360000" style="--tone-bg:#e4e2da;--tone-ink:#272620">
+      <a class="tonal-art" href="/thue-may-anh-fujifilm-xs20/">
+        <span class="tonal-name">Fujifilm XS20</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:37.5cqw">XS20</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/XS20.webp" alt="Fujifilm XS20" loading="lazy" decoding="async" style="width:57.8cqw;left:21.10cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">450.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">360.000đ</span><span class="tonal-save">−90k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>304.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>688.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>960.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-fujifilm-xs20/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=XS20&amp;q=XS20&amp;focusModel=fujifilmxs20&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="fujifilm xs20 + sigma 18-50mm f/2.8 fujifilm fujifilm" data-price="400000" style="--tone-bg:#e4e2da;--tone-ink:#272620">
+      <a class="tonal-art" href="/thue-may-anh-fujifilm-xs20sm/">
+        <span class="tonal-name">Fujifilm XS20 + Sigma 18-50mm f/2.8</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:37.5cqw">XS20</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/XS20SM.webp" alt="Fujifilm XS20 + Sigma 18-50mm f/2.8" loading="lazy" decoding="async" style="width:46.6cqw;left:26.70cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">500.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">400.000đ</span><span class="tonal-save">−100k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>344.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>752.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>1.064.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-fujifilm-xs20sm/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=XS20SM&amp;q=XS20SM&amp;focusModel=fujifilmxs20%2Bsigma18-50mmf%2F2.8&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="fujifilm x100v fujifilm fujifilm" data-price="360000" style="--tone-bg:#d5d8dc;--tone-ink:#22262b">
+      <a class="tonal-art" href="/thue-may-anh-fujifilm-x100v/">
+        <span class="tonal-name">Fujifilm X100V</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:30.0cqw">X100V</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/X100V.webp" alt="Fujifilm X100V" loading="lazy" decoding="async" style="width:68.2cqw;left:15.90cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">450.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">360.000đ</span><span class="tonal-save">−90k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>288.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>688.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>960.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-fujifilm-x100v/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=X100V&amp;q=X100V&amp;focusModel=fujifilmx100v&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="fujifilm xs10 fujifilm fujifilm" data-price="280000" style="--tone-bg:#e4e2da;--tone-ink:#272620">
+      <a class="tonal-art" href="/thue-may-anh-fujifilm-xs10/">
+        <span class="tonal-name">Fujifilm XS10</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:37.5cqw">XS10</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/XS10.webp" alt="Fujifilm XS10" loading="lazy" decoding="async" style="width:67.8cqw;left:16.10cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">350.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">280.000đ</span><span class="tonal-save">−70k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>232.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>536.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>800.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-fujifilm-xs10/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=XS10&amp;q=XS10&amp;focusModel=fujifilmxs10&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="fujifilm xt30 fujifilm fujifilm" data-price="280000" style="--tone-bg:#e4e2da;--tone-ink:#272620">
+      <a class="tonal-art" href="/thue-may-anh-fujifilm-xt30-ii/">
+        <span class="tonal-name">Fujifilm XT30</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:37.5cqw">XT30</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/XT30.webp" alt="Fujifilm XT30" loading="lazy" decoding="async" style="width:63.1cqw;left:18.45cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">350.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">280.000đ</span><span class="tonal-save">−70k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>232.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>536.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>800.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-fujifilm-xt30-ii/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=XT30&amp;q=XT30&amp;focusModel=fujifilmxt30&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="fujifilm xt30 fujifilm fujifilm" data-price="240000" style="--tone-bg:#e4e2da;--tone-ink:#272620">
+      <a class="tonal-art" href="/thue-may-anh-fujifilm-xt30m1/">
+        <span class="tonal-name">Fujifilm XT30</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:37.5cqw">XT30</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/XT30M1.webp" alt="Fujifilm XT30" loading="lazy" decoding="async" style="width:74.6cqw;left:12.70cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">300.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">240.000đ</span><span class="tonal-save">−60k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>200.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>448.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>656.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-fujifilm-xt30m1/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=XT30M1&amp;q=XT30M1&amp;focusModel=fujifilmxt30&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="fujifilm xm5 fujifilm fujifilm" data-price="240000" style="--tone-bg:#e4e2da;--tone-ink:#272620">
+      <a class="tonal-art" href="/thue-may-anh-fujifilm-xm5/">
+        <span class="tonal-name">Fujifilm XM5</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:46.0cqw">XM5</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/XM5.webp" alt="Fujifilm XM5" loading="lazy" decoding="async" style="width:59.8cqw;left:20.10cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">300.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">240.000đ</span><span class="tonal-save">−60k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>200.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>448.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>632.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-fujifilm-xm5/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=XM5&amp;q=XM5&amp;focusModel=fujifilmxm5&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="fujifilm x100f fujifilm fujifilm" data-price="224000" style="--tone-bg:#d5d8dc;--tone-ink:#22262b">
+      <a class="tonal-art" href="/thue-may-anh-fujifilm-x100f/">
+        <span class="tonal-name">Fujifilm X100F</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:30.0cqw">X100F</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/X100F.webp" alt="Fujifilm X100F" loading="lazy" decoding="async" style="width:68.2cqw;left:15.90cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">280.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">224.000đ</span><span class="tonal-save">−56k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>176.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>368.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>528.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-fujifilm-x100f/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=X100F&amp;q=X100F&amp;focusModel=fujifilmx100f&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="fujifilm xt20 fujifilm fujifilm" data-price="184000" style="--tone-bg:#d5d8dc;--tone-ink:#22262b">
+      <a class="tonal-art" href="/thue-may-anh-fujifilm-xt20/">
+        <span class="tonal-name">Fujifilm XT20</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:37.5cqw">XT20</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/XT20.webp" alt="Fujifilm XT20" loading="lazy" decoding="async" style="width:60.7cqw;left:19.65cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">230.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">184.000đ</span><span class="tonal-save">−46k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>144.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>344.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>480.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-fujifilm-xt20/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=XT20&amp;q=XT20&amp;focusModel=fujifilmxt20&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="fujifilm xt10 fujifilm fujifilm" data-price="160000" style="--tone-bg:#e4e2da;--tone-ink:#272620">
+      <a class="tonal-art" href="/thue-may-anh-fujifilm-xt10/">
+        <span class="tonal-name">Fujifilm XT10</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:37.5cqw">XT10</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/XT10.webp" alt="Fujifilm XT10" loading="lazy" decoding="async" style="width:62cqw;left:19.00cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">200.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">160.000đ</span><span class="tonal-save">−40k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>128.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>280.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>384.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-fujifilm-xt10/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=XT10&amp;q=XT10&amp;focusModel=fujifilmxt10&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="fujifilm xt200 fujifilm fujifilm" data-price="192000" style="--tone-bg:#e4e2da;--tone-ink:#272620">
+      <a class="tonal-art" href="/thue-may-anh-fujifilm-xt200/">
+        <span class="tonal-name">Fujifilm XT200</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:30.0cqw">XT200</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/XT200.webp" alt="Fujifilm XT200" loading="lazy" decoding="async" style="width:81.2cqw;left:9.40cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">240.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">192.000đ</span><span class="tonal-save">−48k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>144.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>336.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>544.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-fujifilm-xt200/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=XT200&amp;q=XT200&amp;focusModel=fujifilmxt200&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="fujifilm xt100 fujifilm fujifilm" data-price="160000" style="--tone-bg:#e4e2da;--tone-ink:#272620">
+      <a class="tonal-art" href="/thue-may-anh-fujifilm-xt100/">
+        <span class="tonal-name">Fujifilm XT100</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:30.0cqw">XT100</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/XT100.webp" alt="Fujifilm XT100" loading="lazy" decoding="async" style="width:61.2cqw;left:19.40cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">200.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">160.000đ</span><span class="tonal-save">−40k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>128.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>304.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>448.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-fujifilm-xt100/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=XT100&amp;q=XT100&amp;focusModel=fujifilmxt100&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="fujifilm x-a3 fujifilm fujifilm" data-price="120000" style="--tone-bg:#e6dad6;--tone-ink:#45282a">
+      <a class="tonal-art" href="/thue-may-anh-fujifilm-xa3/">
+        <span class="tonal-name">Fujifilm X-A3</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:46.0cqw">XA3</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/XA3.webp" alt="Fujifilm X-A3" loading="lazy" decoding="async" style="width:54.3cqw;left:22.85cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">150.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">120.000đ</span><span class="tonal-save">−30k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>88.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>224.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>328.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-fujifilm-xa3/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=XA3&amp;q=XA3&amp;focusModel=fujifilmx-a3&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="fujifilm x-a5 fujifilm fujifilm" data-price="128000" style="--tone-bg:#e6dccf;--tone-ink:#3f2e1f">
+      <a class="tonal-art" href="/thue-may-anh-fujifilm-xa5/">
+        <span class="tonal-name">Fujifilm X-A5</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:46.0cqw">XA5</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/XA5.webp" alt="Fujifilm X-A5" loading="lazy" decoding="async" style="width:66.9cqw;left:16.55cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">160.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">128.000đ</span><span class="tonal-save">−32k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>96.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>240.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>344.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-fujifilm-xa5/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=XA5&amp;q=XA5&amp;focusModel=fujifilmx-a5&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="fujifilm xt30 fujifilm fujifilm" data-price="256000" style="--tone-bg:#e4e2da;--tone-ink:#272620">
+      <a class="tonal-art" href="/thue-may-anh-fujifilm-xt30-ii-15-45/">
+        <span class="tonal-name">Fujifilm XT30</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:37.5cqw">XT30</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/XT301545.webp" alt="Fujifilm XT30" loading="lazy" decoding="async" style="width:63.1cqw;left:18.45cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">320.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">256.000đ</span><span class="tonal-save">−64k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>216.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>480.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>696.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-fujifilm-xt30-ii-15-45/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=XT301545&amp;q=XT301545&amp;focusModel=fujifilmxt30&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div></div>
+        <details class="price-table-details">
+          <summary>Bảng so sánh Fujifilm · 6 tiếng / 1 ngày / 2 ngày / 3 ngày</summary>
+          <div class="price-table-wrap">
+            <table class="price-table">
+              <thead><tr><th>Model</th><th>6 tiếng</th><th>1 ngày</th><th>2 ngày</th><th>3 ngày</th><th></th></tr></thead>
+              <tbody><tr data-search="fujifilm instax mini evo fujifilm fujifilm" data-price="112000">
               <td class="model-cell"><a href="/thue-may-anh-fujifilm-isev/" class="model-link"><img class="model-thumb" src="https://api.faodigital.vn/uploads/devices/0/f8e32d40-21de-4451-8d95-2e98cafaa31d.jpg" alt="" loading="lazy" decoding="async" width="44" height="44" /><span>Fujifilm Instax Mini Evo</span></a></td>
               <td class="price"><div class="price-cell"><span class="price-sale">80.000đ</span><span class="price-was">100.000đ</span></div></td>
               <td class="price"><div class="price-cell"><span class="price-sale">112.000đ</span><span class="price-was">140.000đ</span></div></td>
@@ -920,411 +897,360 @@
               <td class="price"><div class="price-cell"><span class="price-sale">696.000đ</span><span class="price-was">870.000đ</span></div></td>
               <td class="book-cell"><a href="/catalog?modelKey=XT301545&amp;q=XT301545&amp;focusModel=fujifilmxt30&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a></td>
             </tr></tbody>
-          </table>
-        </div>
+            </table>
+          </div>
+        </details>
       </section><section class="brand-section brand-accent-canon" id="brand-canon" data-brand="canon">
         <h2>Canon <span class="brand-count">18 model</span></h2>
-        <div class="price-cards"><div class="price-card has-img" data-search="canon r50 canon canon" data-price="168000">
-            <a class="price-card-link" href="/thue-may-anh-canon-r50/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/15/1f9120a2-80d2-4005-878f-a01670750b0f.webp" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Canon R50</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">210.000đ</span><span class="price-sale">168.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">160.000đ</span><strong>128.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">390.000đ</span><strong>312.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">590.000đ</span><strong>472.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-canon-r50/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=R50&amp;q=R50&amp;focusModel=canonr50&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="canon r50v canon canon" data-price="200000">
-            <a class="price-card-link" href="/thue-may-anh-canon-r50v/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/65/8a55e378-f780-44bf-8180-775cf1e90528.webp" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Canon R50V</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">250.000đ</span><span class="price-sale">200.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">200.000đ</span><strong>160.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">460.000đ</span><strong>368.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">640.000đ</span><strong>512.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-canon-r50v/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=R50V&amp;q=R50V&amp;focusModel=canonr50v&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="canon g7x mark iii canon canon" data-price="200000">
-            <a class="price-card-link" href="/thue-may-anh-canon-g7x-mark-iii/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/137/65e2222f-f34b-468c-a6e5-e712a7b9768b.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Canon G7X Mark III</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">250.000đ</span><span class="price-sale">200.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">200.000đ</span><strong>160.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">460.000đ</span><strong>368.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">660.000đ</span><strong>528.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-canon-g7x-mark-iii/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=G7X3&amp;q=G7X3&amp;focusModel=canong7xmarkiii&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="canon g7x canon canon" data-price="160000">
-            <a class="price-card-link" href="/thue-may-anh-canon-g7x-mark-ii/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/10/260af324-203e-464b-9b0f-39f8a75d9923.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Canon G7X</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">200.000đ</span><span class="price-sale">160.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">160.000đ</span><strong>128.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">360.000đ</span><strong>288.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">560.000đ</span><strong>448.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-canon-g7x-mark-ii/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=G7X&amp;q=G7X&amp;focusModel=canong7x&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="canon m50 canon canon" data-price="152000">
-            <a class="price-card-link" href="/thue-may-anh-canon-m50-mark-ii/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/12/0a2d0a12-c269-482d-acef-dcb80f702322.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Canon M50</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">190.000đ</span><span class="price-sale">152.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">160.000đ</span><strong>128.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">360.000đ</span><strong>288.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">540.000đ</span><strong>432.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-canon-m50-mark-ii/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=M50&amp;q=M50&amp;focusModel=canonm50&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="canon m50 mark 1 canon canon" data-price="144000">
-            <a class="price-card-link" href="/thue-may-anh-canon-m50m1/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/24/88ff8335-97cd-4315-8a78-a1cbc8d27cb8.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Canon M50 Mark 1</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">180.000đ</span><span class="price-sale">144.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">150.000đ</span><strong>120.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">340.000đ</span><strong>272.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">490.000đ</span><strong>392.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-canon-m50m1/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=M50M1&amp;q=M50M1&amp;focusModel=canonm50mark1&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="canon r8 canon canon" data-price="256000">
-            <a class="price-card-link" href="/thue-may-anh-canon-r8/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/76/68748373-2086-4b95-9333-ed7e063b7adf.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Canon R8</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">320.000đ</span><span class="price-sale">256.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">280.000đ</span><strong>224.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">600.000đ</span><strong>480.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">840.000đ</span><strong>672.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-canon-r8/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=R8&amp;q=R8&amp;focusModel=canonr8&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="body canon r canon canon" data-price="200000">
-            <a class="price-card-link" href="/thue-may-anh-canon-r/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/0/98e04d06-fa3d-429a-a242-6edbcd29d12e.jpeg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Body Canon R</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">250.000đ</span><span class="price-sale">200.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">220.000đ</span><strong>176.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">480.000đ</span><strong>384.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">880.000đ</span><strong>704.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-canon-r/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=R&amp;q=R&amp;focusModel=bodycanonr&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="canon rp + rf 24-105 canon canon" data-price="272000">
-            <a class="price-card-link" href="/thue-may-anh-canon-rp-24-105/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/185/057d8687-4778-4bcb-baa8-f20d356927ac.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Canon RP + RF 24-105</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">340.000đ</span><span class="price-sale">272.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">300.000đ</span><strong>240.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">640.000đ</span><strong>512.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">900.000đ</span><strong>720.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-canon-rp-24-105/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=RP24105&amp;q=RP24105&amp;focusModel=canonrp%2Brf24-105&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="canon rp canon canon" data-price="208000">
-            <a class="price-card-link" href="/thue-may-anh-canon-rp/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/31/dfde4c4f-2380-45ec-a812-b680a8f6cdca.jpeg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Canon RP</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">260.000đ</span><span class="price-sale">208.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">200.000đ</span><strong>160.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">500.000đ</span><strong>400.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">750.000đ</span><strong>600.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-canon-rp/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=RP&amp;q=RP&amp;focusModel=canonrp&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="canon m200 canon canon" data-price="144000">
-            <a class="price-card-link" href="/thue-may-anh-canon-m200/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/5/6e55f621-9837-466f-8d11-e09abac76d2b.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Canon M200</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">180.000đ</span><span class="price-sale">144.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">140.000đ</span><strong>112.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">340.000đ</span><strong>272.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">510.000đ</span><strong>408.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-canon-m200/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=M200&amp;q=M200&amp;focusModel=canonm200&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="canon m100 canon canon" data-price="128000">
-            <a class="price-card-link" href="/thue-may-anh-canon-m100/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/6/a3191bfe-d71e-4611-9d31-58339a05e5b6.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Canon M100</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">160.000đ</span><span class="price-sale">128.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">130.000đ</span><strong>104.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">300.000đ</span><strong>240.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">440.000đ</span><strong>352.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-canon-m100/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=M100&amp;q=M100&amp;focusModel=canonm100&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="canon m10 canon canon" data-price="112000">
-            <a class="price-card-link" href="/thue-may-anh-canon-m10/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/0/9888edb2-fe05-40c6-84e2-03426a499b13.jpeg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Canon M10</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">140.000đ</span><span class="price-sale">112.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">100.000đ</span><strong>80.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">260.000đ</span><strong>208.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">400.000đ</span><strong>320.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-canon-m10/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=M10&amp;q=M10&amp;focusModel=canonm10&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="canon ixy 650 canon canon" data-price="144000">
-            <a class="price-card-link" href="/thue-may-anh-canon-ixy650/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/0/5dbd1e33-5629-4155-b01b-40331aa0dab4.jpeg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Canon IXY 650</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">180.000đ</span><span class="price-sale">144.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">150.000đ</span><strong>120.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">330.000đ</span><strong>264.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">450.000đ</span><strong>360.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-canon-ixy650/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=IXY650&amp;q=IXY650&amp;focusModel=canonixy650&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="canon ixy 2000is canon canon" data-price="96000">
-            <a class="price-card-link" href="/thue-may-anh-canon-ixy2000is/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/0/b98fd7e1-fdc1-4e95-88bc-b3d93bd60fdb.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Canon IXY 2000is</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">120.000đ</span><span class="price-sale">96.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">90.000đ</span><strong>72.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">220.000đ</span><strong>176.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">300.000đ</span><strong>240.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-canon-ixy2000is/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=IXY2000is&amp;q=IXY2000is&amp;focusModel=canonixy2000is&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="ixy 910is canon canon" data-price="64000">
-            <a class="price-card-link" href="/thue-may-anh-canon-ixy-910/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/1/97bc794e-8edc-40d6-bffd-30afea1e30ce.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">IXY 910is</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">80.000đ</span><span class="price-sale">64.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">80.000đ</span><strong>64.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">150.000đ</span><strong>120.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">210.000đ</span><strong>168.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-canon-ixy-910/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=910&amp;q=910&amp;focusModel=ixy910is&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="canon ixy 170 canon canon" data-price="72000">
-            <a class="price-card-link" href="/thue-may-anh-canon-ixy-170/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/3/2a266a59-711c-4957-ba3e-89cdaea58486.webp" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Canon IXY 170</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">90.000đ</span><span class="price-sale">72.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">90.000đ</span><strong>72.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">170.000đ</span><strong>136.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">240.000đ</span><strong>192.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-canon-ixy-170/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=170&amp;q=170&amp;focusModel=canonixy170&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="len sigma rf-s 18-50mm f2.8 for r50 canon canon" data-price="80000">
-            <a class="price-card-link" href="/thue-may-anh-canon-sigma-18-50-rf/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/80/c18833cc-df64-43d3-86fa-d6c76a6ec56a.webp" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Len Sigma RF-S 18-50mm F2.8 for R50</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">100.000đ</span><span class="price-sale">80.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">80.000đ</span><strong>64.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">180.000đ</span><strong>144.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">240.000đ</span><strong>192.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-canon-sigma-18-50-rf/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=RFS1850&amp;q=RFS1850&amp;focusModel=lensigmarf-s18-50mmf2.8forr50&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div></div>
-        <div class="price-table-wrap price-table-desktop">
-          <table class="price-table">
-            <thead><tr><th>Model</th><th>6 tiếng</th><th>1 ngày</th><th>2 ngày</th><th>3 ngày</th><th></th></tr></thead>
-            <tbody><tr data-search="canon r50 canon canon" data-price="168000">
+        <div class="tonal-grid"><div class="tonal-card" data-search="canon r50 canon canon" data-price="168000" style="--tone-bg:#e8e2db;--tone-ink:#2b2523">
+      <a class="tonal-art" href="/thue-may-anh-canon-r50/">
+        <span class="tonal-name">Canon R50</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:46.0cqw">R50</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/R50.webp" alt="Canon R50" loading="lazy" decoding="async" style="width:82.8cqw;left:8.60cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">210.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">168.000đ</span><span class="tonal-save">−42k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>128.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>312.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>472.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-canon-r50/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=R50&amp;q=R50&amp;focusModel=canonr50&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="canon r50v canon canon" data-price="200000" style="--tone-bg:#e8e2db;--tone-ink:#2b2523">
+      <a class="tonal-art" href="/thue-may-anh-canon-r50v/">
+        <span class="tonal-name">Canon R50V</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:37.5cqw">R50V</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/R50V.webp" alt="Canon R50V" loading="lazy" decoding="async" style="width:83.8cqw;left:8.10cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">250.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">200.000đ</span><span class="tonal-save">−50k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>160.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>368.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>512.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-canon-r50v/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=R50V&amp;q=R50V&amp;focusModel=canonr50v&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="canon g7x mark iii canon canon" data-price="200000" style="--tone-bg:#e8e2db;--tone-ink:#2b2523">
+      <a class="tonal-art" href="/thue-may-anh-canon-g7x-mark-iii/">
+        <span class="tonal-name">Canon G7X Mark III</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:46.0cqw">G7X</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/G7X3.webp" alt="Canon G7X Mark III" loading="lazy" decoding="async" style="width:63.8cqw;left:18.10cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">250.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">200.000đ</span><span class="tonal-save">−50k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>160.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>368.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>528.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-canon-g7x-mark-iii/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=G7X3&amp;q=G7X3&amp;focusModel=canong7xmarkiii&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="canon g7x canon canon" data-price="160000" style="--tone-bg:#e8e2db;--tone-ink:#2b2523">
+      <a class="tonal-art" href="/thue-may-anh-canon-g7x-mark-ii/">
+        <span class="tonal-name">Canon G7X</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:46.0cqw">G7X</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/G7X.webp" alt="Canon G7X" loading="lazy" decoding="async" style="width:62.7cqw;left:18.65cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">200.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">160.000đ</span><span class="tonal-save">−40k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>128.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>288.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>448.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-canon-g7x-mark-ii/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=G7X&amp;q=G7X&amp;focusModel=canong7x&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="canon m50 canon canon" data-price="152000" style="--tone-bg:#e8e2db;--tone-ink:#2b2523">
+      <a class="tonal-art" href="/thue-may-anh-canon-m50-mark-ii/">
+        <span class="tonal-name">Canon M50</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:46.0cqw">M50</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/M50.webp" alt="Canon M50" loading="lazy" decoding="async" style="width:84.2cqw;left:7.90cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">190.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">152.000đ</span><span class="tonal-save">−38k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>128.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>288.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>432.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-canon-m50-mark-ii/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=M50&amp;q=M50&amp;focusModel=canonm50&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="canon m50 mark 1 canon canon" data-price="144000" style="--tone-bg:#e8e2db;--tone-ink:#2b2523">
+      <a class="tonal-art" href="/thue-may-anh-canon-m50m1/">
+        <span class="tonal-name">Canon M50 Mark 1</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:46.0cqw">M50</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/M50M1.webp" alt="Canon M50 Mark 1" loading="lazy" decoding="async" style="width:84.2cqw;left:7.90cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">180.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">144.000đ</span><span class="tonal-save">−36k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>120.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>272.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>392.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-canon-m50m1/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=M50M1&amp;q=M50M1&amp;focusModel=canonm50mark1&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="canon r8 canon canon" data-price="256000" style="--tone-bg:#e8e2db;--tone-ink:#2b2523">
+      <a class="tonal-art" href="/thue-may-anh-canon-r8/">
+        <span class="tonal-name">Canon R8</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:46.0cqw">R8</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/R8.webp" alt="Canon R8" loading="lazy" decoding="async" style="width:65.4cqw;left:17.30cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">320.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">256.000đ</span><span class="tonal-save">−64k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>224.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>480.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>672.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-canon-r8/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=R8&amp;q=R8&amp;focusModel=canonr8&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="body canon r canon canon" data-price="200000" style="--tone-bg:#e8e2db;--tone-ink:#2b2523">
+      <a class="tonal-art" href="/thue-may-anh-canon-r/">
+        <span class="tonal-name">Body Canon R</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:30.0cqw">EOS R</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/R.webp" alt="Body Canon R" loading="lazy" decoding="async" style="width:60.5cqw;left:19.75cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">250.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">200.000đ</span><span class="tonal-save">−50k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>176.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>384.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>704.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-canon-r/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=R&amp;q=R&amp;focusModel=bodycanonr&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="canon rp + rf 24-105 canon canon" data-price="272000" style="--tone-bg:#e8e2db;--tone-ink:#2b2523">
+      <a class="tonal-art" href="/thue-may-anh-canon-rp-24-105/">
+        <span class="tonal-name">Canon RP + RF 24-105</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:46.0cqw">RP</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/RP24105.webp" alt="Canon RP + RF 24-105" loading="lazy" decoding="async" style="width:52.6cqw;left:23.70cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">340.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">272.000đ</span><span class="tonal-save">−68k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>240.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>512.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>720.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-canon-rp-24-105/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=RP24105&amp;q=RP24105&amp;focusModel=canonrp%2Brf24-105&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="canon rp canon canon" data-price="208000" style="--tone-bg:#e8e2db;--tone-ink:#2b2523">
+      <a class="tonal-art" href="/thue-may-anh-canon-rp/">
+        <span class="tonal-name">Canon RP</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:46.0cqw">RP</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/RP.webp" alt="Canon RP" loading="lazy" decoding="async" style="width:61.6cqw;left:19.20cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">260.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">208.000đ</span><span class="tonal-save">−52k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>160.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>400.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>600.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-canon-rp/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=RP&amp;q=RP&amp;focusModel=canonrp&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="canon m200 canon canon" data-price="144000" style="--tone-bg:#e8e2db;--tone-ink:#2b2523">
+      <a class="tonal-art" href="/thue-may-anh-canon-m200/">
+        <span class="tonal-name">Canon M200</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:37.5cqw">M200</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/M200.webp" alt="Canon M200" loading="lazy" decoding="async" style="width:55.7cqw;left:22.15cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">180.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">144.000đ</span><span class="tonal-save">−36k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>112.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>272.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>408.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-canon-m200/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=M200&amp;q=M200&amp;focusModel=canonm200&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="canon m100 canon canon" data-price="128000" style="--tone-bg:#e8e2db;--tone-ink:#2b2523">
+      <a class="tonal-art" href="/thue-may-anh-canon-m100/">
+        <span class="tonal-name">Canon M100</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:37.5cqw">M100</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/M100.webp" alt="Canon M100" loading="lazy" decoding="async" style="width:64.6cqw;left:17.70cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">160.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">128.000đ</span><span class="tonal-save">−32k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>104.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>240.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>352.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-canon-m100/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=M100&amp;q=M100&amp;focusModel=canonm100&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="canon m10 canon canon" data-price="112000" style="--tone-bg:#d9d2c8;--tone-ink:#2b2523">
+      <a class="tonal-art" href="/thue-may-anh-canon-m10/">
+        <span class="tonal-name">Canon M10</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:46.0cqw">M10</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/M10.webp" alt="Canon M10" loading="lazy" decoding="async" style="width:60.5cqw;left:19.75cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">140.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">112.000đ</span><span class="tonal-save">−28k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>80.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>208.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>320.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-canon-m10/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=M10&amp;q=M10&amp;focusModel=canonm10&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="canon ixy 650 canon canon" data-price="144000" style="--tone-bg:#e8e2db;--tone-ink:#2b2523">
+      <a class="tonal-art" href="/thue-may-anh-canon-ixy650/">
+        <span class="tonal-name">Canon IXY 650</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:46.0cqw">IXY</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/IXY650.webp" alt="Canon IXY 650" loading="lazy" decoding="async" style="width:63.1cqw;left:18.45cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">180.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">144.000đ</span><span class="tonal-save">−36k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>120.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>264.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>360.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-canon-ixy650/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=IXY650&amp;q=IXY650&amp;focusModel=canonixy650&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="canon ixy 2000is canon canon" data-price="96000" style="--tone-bg:#d9d2c8;--tone-ink:#2b2523">
+      <a class="tonal-art" href="/thue-may-anh-canon-ixy2000is/">
+        <span class="tonal-name">Canon IXY 2000is</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:46.0cqw">IXY</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/IXY2000is.webp" alt="Canon IXY 2000is" loading="lazy" decoding="async" style="width:61.6cqw;left:19.20cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">120.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">96.000đ</span><span class="tonal-save">−24k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>72.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>176.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>240.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-canon-ixy2000is/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=IXY2000is&amp;q=IXY2000is&amp;focusModel=canonixy2000is&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="ixy 910is canon canon" data-price="64000" style="--tone-bg:#d9d2c8;--tone-ink:#2b2523">
+      <a class="tonal-art" href="/thue-may-anh-canon-ixy-910/">
+        <span class="tonal-name">IXY 910is</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:46.0cqw">IXY</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/910.webp" alt="IXY 910is" loading="lazy" decoding="async" style="width:62.1cqw;left:18.95cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">80.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">64.000đ</span><span class="tonal-save">−16k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>64.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>120.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>168.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-canon-ixy-910/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=910&amp;q=910&amp;focusModel=ixy910is&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="canon ixy 170 canon canon" data-price="72000" style="--tone-bg:#e8e2db;--tone-ink:#2b2523">
+      <a class="tonal-art" href="/thue-may-anh-canon-ixy-170/">
+        <span class="tonal-name">Canon IXY 170</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:46.0cqw">IXY</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/170.webp" alt="Canon IXY 170" loading="lazy" decoding="async" style="width:62.9cqw;left:18.55cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">90.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">72.000đ</span><span class="tonal-save">−18k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>72.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>136.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>192.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-canon-ixy-170/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=170&amp;q=170&amp;focusModel=canonixy170&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="len sigma rf-s 18-50mm f2.8 for r50 canon canon" data-price="80000" style="--tone-bg:#f4f0ec;--tone-ink:#2f2826">
+      <a class="tonal-art" href="/thue-may-anh-canon-sigma-18-50-rf/">
+        <span class="tonal-name">Len Sigma RF-S 18-50mm F2.8 for R50</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:30.0cqw">18-50</span>
+        <img class="tonal-img" src="https://api.faodigital.vn/uploads/devices/80/c18833cc-df64-43d3-86fa-d6c76a6ec56a.webp" alt="Len Sigma RF-S 18-50mm F2.8 for R50" loading="lazy" decoding="async" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">100.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">80.000đ</span><span class="tonal-save">−20k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>64.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>144.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>192.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-canon-sigma-18-50-rf/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=RFS1850&amp;q=RFS1850&amp;focusModel=lensigmarf-s18-50mmf2.8forr50&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div></div>
+        <details class="price-table-details">
+          <summary>Bảng so sánh Canon · 6 tiếng / 1 ngày / 2 ngày / 3 ngày</summary>
+          <div class="price-table-wrap">
+            <table class="price-table">
+              <thead><tr><th>Model</th><th>6 tiếng</th><th>1 ngày</th><th>2 ngày</th><th>3 ngày</th><th></th></tr></thead>
+              <tbody><tr data-search="canon r50 canon canon" data-price="168000">
               <td class="model-cell"><a href="/thue-may-anh-canon-r50/" class="model-link"><img class="model-thumb" src="https://api.faodigital.vn/uploads/devices/15/1f9120a2-80d2-4005-878f-a01670750b0f.webp" alt="" loading="lazy" decoding="async" width="44" height="44" /><span>Canon R50</span></a></td>
               <td class="price"><div class="price-cell"><span class="price-sale">128.000đ</span><span class="price-was">160.000đ</span></div></td>
               <td class="price"><div class="price-cell"><span class="price-sale">168.000đ</span><span class="price-was">210.000đ</span></div></td>
@@ -1451,103 +1377,94 @@
               <td class="price"><div class="price-cell"><span class="price-sale">192.000đ</span><span class="price-was">240.000đ</span></div></td>
               <td class="book-cell"><a href="/catalog?modelKey=RFS1850&amp;q=RFS1850&amp;focusModel=lensigmarf-s18-50mmf2.8forr50&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a></td>
             </tr></tbody>
-          </table>
-        </div>
+            </table>
+          </div>
+        </details>
       </section><section class="brand-section brand-accent-sony" id="brand-sony" data-brand="sony">
         <h2>Sony <span class="brand-count">4 model</span></h2>
-        <div class="price-cards"><div class="price-card has-img" data-search="sony a6400 sony sony" data-price="240000">
-            <a class="price-card-link" href="/thue-may-anh-sony-a6400/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/0/324c184a-e74a-4010-90f4-3734caa6c828.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Sony A6400</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">300.000đ</span><span class="price-sale">240.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">250.000đ</span><strong>200.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">550.000đ</span><strong>440.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">830.000đ</span><strong>664.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-sony-a6400/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=A6400&amp;q=A6400&amp;focusModel=sonya6400&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="sony a6000 sony sony" data-price="120000">
-            <a class="price-card-link" href="/thue-may-anh-sony-a6000/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/0/aab12d18-1999-4518-9c24-dc8315a33dc4.webp" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Sony A6000</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">150.000đ</span><span class="price-sale">120.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">100.000đ</span><strong>80.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">240.000đ</span><strong>192.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">300.000đ</span><strong>240.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-sony-a6000/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=A6000&amp;q=A6000&amp;focusModel=sonya6000&amp;book=1&amp;branchId=Q9&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="sony zv-10 sony sony" data-price="160000">
-            <a class="price-card-link" href="/thue-may-anh-sony-zv-e10/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/30/6dbaabd3-6fc6-42a1-972b-83d73cea743a.webp" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Sony ZV-10</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">200.000đ</span><span class="price-sale">160.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">150.000đ</span><strong>120.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">360.000đ</span><strong>288.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">560.000đ</span><strong>448.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-sony-zv-e10/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=ZV10&amp;q=ZV10&amp;focusModel=sonyzv-10&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="sony zv-1 sony sony" data-price="152000">
-            <a class="price-card-link" href="/thue-may-anh-sony-zv-1/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/2/a85bca1d-3803-48c5-93be-c459452aaf3c.webp" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Sony ZV-1</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">190.000đ</span><span class="price-sale">152.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">150.000đ</span><strong>120.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">370.000đ</span><strong>296.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">550.000đ</span><strong>440.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-sony-zv-1/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=ZV1&amp;q=ZV1&amp;focusModel=sonyzv-1&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div></div>
-        <div class="price-table-wrap price-table-desktop">
-          <table class="price-table">
-            <thead><tr><th>Model</th><th>6 tiếng</th><th>1 ngày</th><th>2 ngày</th><th>3 ngày</th><th></th></tr></thead>
-            <tbody><tr data-search="sony a6400 sony sony" data-price="240000">
+        <div class="tonal-grid"><div class="tonal-card" data-search="sony a6400 sony sony" data-price="240000" style="--tone-bg:#e2e2e1;--tone-ink:#24262a">
+      <a class="tonal-art" href="/thue-may-anh-sony-a6400/">
+        <span class="tonal-name">Sony A6400</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:30.0cqw">A6400</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/A6400.webp" alt="Sony A6400" loading="lazy" decoding="async" style="width:69.3cqw;left:15.35cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">300.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">240.000đ</span><span class="tonal-save">−60k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>200.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>440.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>664.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-sony-a6400/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=A6400&amp;q=A6400&amp;focusModel=sonya6400&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="sony a6000 sony sony" data-price="120000" style="--tone-bg:#d5d8dc;--tone-ink:#22262b">
+      <a class="tonal-art" href="/thue-may-anh-sony-a6000/">
+        <span class="tonal-name">Sony A6000</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:30.0cqw">A6000</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/A6000.webp" alt="Sony A6000" loading="lazy" decoding="async" style="width:69.4cqw;left:15.30cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">150.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">120.000đ</span><span class="tonal-save">−30k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>80.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>192.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>240.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-sony-a6000/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=A6000&amp;q=A6000&amp;focusModel=sonya6000&amp;book=1&amp;branchId=Q9&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="sony zv-10 sony sony" data-price="160000" style="--tone-bg:#d5d8dc;--tone-ink:#22262b">
+      <a class="tonal-art" href="/thue-may-anh-sony-zv-e10/">
+        <span class="tonal-name">Sony ZV-10</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:37.5cqw">ZV10</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/ZV10.webp" alt="Sony ZV-10" loading="lazy" decoding="async" style="width:82.1cqw;left:8.95cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">200.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">160.000đ</span><span class="tonal-save">−40k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>120.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>288.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>448.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-sony-zv-e10/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=ZV10&amp;q=ZV10&amp;focusModel=sonyzv-10&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="sony zv-1 sony sony" data-price="152000" style="--tone-bg:#e2e2e1;--tone-ink:#24262a">
+      <a class="tonal-art" href="/thue-may-anh-sony-zv-1/">
+        <span class="tonal-name">Sony ZV-1</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:46.0cqw">ZV1</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/ZV1.webp" alt="Sony ZV-1" loading="lazy" decoding="async" style="width:79.6cqw;left:10.20cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">190.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">152.000đ</span><span class="tonal-save">−38k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>120.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>296.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>440.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-sony-zv-1/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=ZV1&amp;q=ZV1&amp;focusModel=sonyzv-1&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div></div>
+        <details class="price-table-details">
+          <summary>Bảng so sánh Sony · 6 tiếng / 1 ngày / 2 ngày / 3 ngày</summary>
+          <div class="price-table-wrap">
+            <table class="price-table">
+              <thead><tr><th>Model</th><th>6 tiếng</th><th>1 ngày</th><th>2 ngày</th><th>3 ngày</th><th></th></tr></thead>
+              <tbody><tr data-search="sony a6400 sony sony" data-price="240000">
               <td class="model-cell"><a href="/thue-may-anh-sony-a6400/" class="model-link"><img class="model-thumb" src="https://api.faodigital.vn/uploads/devices/0/324c184a-e74a-4010-90f4-3734caa6c828.jpg" alt="" loading="lazy" decoding="async" width="44" height="44" /><span>Sony A6400</span></a></td>
               <td class="price"><div class="price-cell"><span class="price-sale">200.000đ</span><span class="price-was">250.000đ</span></div></td>
               <td class="price"><div class="price-cell"><span class="price-sale">240.000đ</span><span class="price-was">300.000đ</span></div></td>
@@ -1576,125 +1493,113 @@
               <td class="price"><div class="price-cell"><span class="price-sale">440.000đ</span><span class="price-was">550.000đ</span></div></td>
               <td class="book-cell"><a href="/catalog?modelKey=ZV1&amp;q=ZV1&amp;focusModel=sonyzv-1&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a></td>
             </tr></tbody>
-          </table>
-        </div>
+            </table>
+          </div>
+        </details>
       </section><section class="brand-section brand-accent-dji" id="brand-dji" data-brand="dji">
         <h2>DJI <span class="brand-count">5 model</span></h2>
-        <div class="price-cards"><div class="price-card has-img" data-search="pocket 4p vlog combo dji dji" data-price="216000">
-            <a class="price-card-link" href="/thue-may-anh-dji-pk4p/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/0/19797576-208c-460e-9691-7f2e8eaf2a2a.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Pocket 4P Vlog Combo</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">270.000đ</span><span class="price-sale">216.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">220.000đ</span><strong>176.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">520.000đ</span><strong>416.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">790.000đ</span><strong>632.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-dji-pk4p/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=PK4P&amp;q=PK4P&amp;focusModel=pocket4pvlogcombo&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="dji osmo pocket 4 dji dji" data-price="200000">
-            <a class="price-card-link" href="/thue-may-anh-dji-pk4/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/167/9c8548f0-e488-486b-9caa-f3231d6591e6.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">DJI Osmo Pocket 4</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">250.000đ</span><span class="price-sale">200.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">200.000đ</span><strong>160.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">440.000đ</span><strong>352.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">630.000đ</span><strong>504.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-dji-pk4/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=PK4&amp;q=PK4&amp;focusModel=djiosmopocket4&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="dji osmo pocket 3 dji dji" data-price="144000">
-            <a class="price-card-link" href="/thue-may-anh-dji-pocket-3/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/11/1274533a-e296-47bb-8a85-73d4f2411924.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">DJI Osmo Pocket 3</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">180.000đ</span><span class="price-sale">144.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">140.000đ</span><strong>112.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">350.000đ</span><strong>280.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">500.000đ</span><strong>400.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-dji-pocket-3/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=PK3&amp;q=PK3&amp;focusModel=djiosmopocket3&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="dji mic mini dji dji" data-price="64000">
-            <a class="price-card-link" href="/thue-may-anh-dji-mm/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/46/c4e8ff6d-f104-4299-a995-f91a2a206cb0.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">DJI Mic Mini</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">80.000đ</span><span class="price-sale">64.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">80.000đ</span><strong>64.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">140.000đ</span><strong>112.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">200.000đ</span><strong>160.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-dji-mm/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=MM&amp;q=MM&amp;focusModel=djimicmini&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div><div class="price-card has-img" data-search="gimbal dji rs 4 mini dji dji" data-price="80000">
-            <a class="price-card-link" href="/thue-may-anh-dji-rs4m/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/0/e925152b-5400-4d7b-ad02-5fdba6798935.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Gimbal DJI RS 4 Mini</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">100.000đ</span><span class="price-sale">80.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">100.000đ</span><strong>80.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">190.000đ</span><strong>152.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">280.000đ</span><strong>224.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-dji-rs4m/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=RS4M&amp;q=RS4M&amp;focusModel=gimbaldjirs4mini&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div></div>
-        <div class="price-table-wrap price-table-desktop">
-          <table class="price-table">
-            <thead><tr><th>Model</th><th>6 tiếng</th><th>1 ngày</th><th>2 ngày</th><th>3 ngày</th><th></th></tr></thead>
-            <tbody><tr data-search="pocket 4p vlog combo dji dji" data-price="216000">
+        <div class="tonal-grid"><div class="tonal-card" data-search="pocket 4p vlog combo dji dji" data-price="216000" style="--tone-bg:#e2e2e1;--tone-ink:#24262a">
+      <a class="tonal-art" href="/thue-may-anh-dji-pk4p/">
+        <span class="tonal-name">Pocket 4P Vlog Combo</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:37.5cqw">PK4P</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/PK4P.webp" alt="Pocket 4P Vlog Combo" loading="lazy" decoding="async" style="width:60.3cqw;left:19.85cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">270.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">216.000đ</span><span class="tonal-save">−54k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>176.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>416.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>632.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-dji-pk4p/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=PK4P&amp;q=PK4P&amp;focusModel=pocket4pvlogcombo&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="dji osmo pocket 4 dji dji" data-price="200000" style="--tone-bg:#e2e2e1;--tone-ink:#24262a">
+      <a class="tonal-art" href="/thue-may-anh-dji-pk4/">
+        <span class="tonal-name">DJI Osmo Pocket 4</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:46.0cqw">PK4</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/PK4.webp" alt="DJI Osmo Pocket 4" loading="lazy" decoding="async" style="width:82.8cqw;left:8.60cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">250.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">200.000đ</span><span class="tonal-save">−50k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>160.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>352.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>504.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-dji-pk4/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=PK4&amp;q=PK4&amp;focusModel=djiosmopocket4&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="dji osmo pocket 3 dji dji" data-price="144000" style="--tone-bg:#e2e2e1;--tone-ink:#24262a">
+      <a class="tonal-art" href="/thue-may-anh-dji-pocket-3/">
+        <span class="tonal-name">DJI Osmo Pocket 3</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:46.0cqw">PK3</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/PK3.webp" alt="DJI Osmo Pocket 3" loading="lazy" decoding="async" style="width:81.6cqw;left:9.20cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">180.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">144.000đ</span><span class="tonal-save">−36k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>112.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>280.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>400.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-dji-pocket-3/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=PK3&amp;q=PK3&amp;focusModel=djiosmopocket3&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="dji mic mini dji dji" data-price="64000" style="--tone-bg:#f4f0ec;--tone-ink:#2f2826">
+      <a class="tonal-art" href="/thue-may-anh-dji-mm/">
+        <span class="tonal-name">DJI Mic Mini</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:46.0cqw">MIC</span>
+        <img class="tonal-img" src="https://api.faodigital.vn/uploads/devices/46/c4e8ff6d-f104-4299-a995-f91a2a206cb0.jpg" alt="DJI Mic Mini" loading="lazy" decoding="async" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">80.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">64.000đ</span><span class="tonal-save">−16k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>64.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>112.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>160.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-dji-mm/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=MM&amp;q=MM&amp;focusModel=djimicmini&amp;book=1&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div><div class="tonal-card" data-search="gimbal dji rs 4 mini dji dji" data-price="80000" style="--tone-bg:#f4f0ec;--tone-ink:#2f2826">
+      <a class="tonal-art" href="/thue-may-anh-dji-rs4m/">
+        <span class="tonal-name">Gimbal DJI RS 4 Mini</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:30.0cqw">GIMBA</span>
+        <img class="tonal-img" src="https://api.faodigital.vn/uploads/devices/0/e925152b-5400-4d7b-ad02-5fdba6798935.jpg" alt="Gimbal DJI RS 4 Mini" loading="lazy" decoding="async" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">100.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">80.000đ</span><span class="tonal-save">−20k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>80.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>152.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>224.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-dji-rs4m/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=RS4M&amp;q=RS4M&amp;focusModel=gimbaldjirs4mini&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div></div>
+        <details class="price-table-details">
+          <summary>Bảng so sánh DJI · 6 tiếng / 1 ngày / 2 ngày / 3 ngày</summary>
+          <div class="price-table-wrap">
+            <table class="price-table">
+              <thead><tr><th>Model</th><th>6 tiếng</th><th>1 ngày</th><th>2 ngày</th><th>3 ngày</th><th></th></tr></thead>
+              <tbody><tr data-search="pocket 4p vlog combo dji dji" data-price="216000">
               <td class="model-cell"><a href="/thue-may-anh-dji-pk4p/" class="model-link"><img class="model-thumb" src="https://api.faodigital.vn/uploads/devices/0/19797576-208c-460e-9691-7f2e8eaf2a2a.jpg" alt="" loading="lazy" decoding="async" width="44" height="44" /><span>Pocket 4P Vlog Combo</span></a></td>
               <td class="price"><div class="price-cell"><span class="price-sale">176.000đ</span><span class="price-was">220.000đ</span></div></td>
               <td class="price"><div class="price-cell"><span class="price-sale">216.000đ</span><span class="price-was">270.000đ</span></div></td>
@@ -1730,37 +1635,37 @@
               <td class="price"><div class="price-cell"><span class="price-sale">224.000đ</span><span class="price-was">280.000đ</span></div></td>
               <td class="book-cell"><a href="/catalog?modelKey=RS4M&amp;q=RS4M&amp;focusModel=gimbaldjirs4mini&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a></td>
             </tr></tbody>
-          </table>
-        </div>
+            </table>
+          </div>
+        </details>
       </section><section class="brand-section brand-accent-ricoh" id="brand-ricoh" data-brand="ricoh">
         <h2>Ricoh <span class="brand-count">1 model</span></h2>
-        <div class="price-cards"><div class="price-card has-img" data-search="ricoh gr iii ricoh ricoh" data-price="280000">
-            <a class="price-card-link" href="/thue-may-anh-ricoh-gr-iiix/">
-              <div class="price-card-inner">
-                <div class="price-card-photo" aria-hidden="true"><img src="https://api.faodigital.vn/uploads/devices/54/2dbe966a-25df-41f4-ad10-2204b3a90f26.jpg" alt="" loading="lazy" decoding="async" width="160" height="120" /></div>
-                <div class="price-card-body">
-                  <div class="price-card-top">
-                    <span class="price-card-name">Ricoh GR III</span>
-                    <span class="price-disc-badge">-20%</span>
-                  </div>
-                  <div class="price-card-hero"><span class="price-was">350.000đ</span><span class="price-sale">280.000đ<small>/ngày</small></span></div>
-                  <div class="price-chip-row">
-                    <div class="price-mini-chip"><em>6 tiếng</em><span class="price-was">300.000đ</span><strong>240.000đ</strong></div>
-                    <div class="price-mini-chip"><em>2 ngày</em><span class="price-was">660.000đ</span><strong>528.000đ</strong></div>
-                    <div class="price-mini-chip"><em>3 ngày</em><span class="price-was">930.000đ</span><strong>744.000đ</strong></div>
-                  </div>
-                </div>
-              </div>
-            </a>
-            <div class="price-card-actions">
-              <a class="price-card-detail" href="/thue-may-anh-ricoh-gr-iiix/">Chi tiết</a>
-              <a class="price-card-book" href="/catalog?modelKey=RC&amp;q=RC&amp;focusModel=ricohgriii&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
-            </div>
-          </div></div>
-        <div class="price-table-wrap price-table-desktop">
-          <table class="price-table">
-            <thead><tr><th>Model</th><th>6 tiếng</th><th>1 ngày</th><th>2 ngày</th><th>3 ngày</th><th></th></tr></thead>
-            <tbody><tr data-search="ricoh gr iii ricoh ricoh" data-price="280000">
+        <div class="tonal-grid"><div class="tonal-card" data-search="ricoh gr iii ricoh ricoh" data-price="280000" style="--tone-bg:#e8e2db;--tone-ink:#2b2523">
+      <a class="tonal-art" href="/thue-may-anh-ricoh-gr-iiix/">
+        <span class="tonal-name">Ricoh GR III</span>
+        <span class="tonal-word" aria-hidden="true" style="font-size:46.0cqw">GR</span>
+        <img class="tonal-img is-cutout is-fit" src="/cutouts/RC.webp" alt="Ricoh GR III" loading="lazy" decoding="async" style="width:63.7cqw;left:18.15cqw" />
+      </a>
+      <div class="tonal-body">
+        <div class="tonal-was">350.000đ</div>
+        <div class="tonal-now-row"><span class="tonal-now">280.000đ</span><span class="tonal-save">−70k</span><span class="tonal-unit">/ ngày</span></div>
+        <div class="tonal-minis">
+          <div class="tonal-mini"><em>6 tiếng</em><strong>240.000đ</strong></div>
+          <div class="tonal-mini"><em>2 ngày</em><strong>528.000đ</strong></div>
+          <div class="tonal-mini"><em>3 ngày</em><strong>744.000đ</strong></div>
+        </div>
+        <div class="tonal-actions">
+          <a class="tonal-detail" href="/thue-may-anh-ricoh-gr-iiix/">Chi tiết</a>
+          <a class="tonal-book" href="/catalog?modelKey=RC&amp;q=RC&amp;focusModel=ricohgriii&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a>
+        </div>
+      </div>
+    </div></div>
+        <details class="price-table-details">
+          <summary>Bảng so sánh Ricoh · 6 tiếng / 1 ngày / 2 ngày / 3 ngày</summary>
+          <div class="price-table-wrap">
+            <table class="price-table">
+              <thead><tr><th>Model</th><th>6 tiếng</th><th>1 ngày</th><th>2 ngày</th><th>3 ngày</th><th></th></tr></thead>
+              <tbody><tr data-search="ricoh gr iii ricoh ricoh" data-price="280000">
               <td class="model-cell"><a href="/thue-may-anh-ricoh-gr-iiix/" class="model-link"><img class="model-thumb" src="https://api.faodigital.vn/uploads/devices/54/2dbe966a-25df-41f4-ad10-2204b3a90f26.jpg" alt="" loading="lazy" decoding="async" width="44" height="44" /><span>Ricoh GR III</span></a></td>
               <td class="price"><div class="price-cell"><span class="price-sale">240.000đ</span><span class="price-was">300.000đ</span></div></td>
               <td class="price"><div class="price-cell"><span class="price-sale">280.000đ</span><span class="price-was">350.000đ</span></div></td>
@@ -1768,8 +1673,9 @@
               <td class="price"><div class="price-cell"><span class="price-sale">744.000đ</span><span class="price-was">930.000đ</span></div></td>
               <td class="book-cell"><a href="/catalog?modelKey=RC&amp;q=RC&amp;focusModel=ricohgriii&amp;book=1&amp;branchId=PHU_NHUAN&amp;utm_source=fao_seo&amp;utm_medium=landing&amp;utm_campaign=bang-gia-thue-may-anh" data-catalog-book="1">Đặt lịch →</a></td>
             </tr></tbody>
-          </table>
-        </div>
+            </table>
+          </div>
+        </details>
       </section>
         <details class="price-seo-extra">
           <summary>Thông tin thêm · chi nhánh · chính sách</summary>
@@ -1919,9 +1825,9 @@
   }
   function applySort(){
     sections.forEach(function(sec){
-      var cardsWrap=sec.querySelector(".price-cards");
+      var cardsWrap=sec.querySelector(".tonal-grid");
       var tbody=sec.querySelector("tbody");
-      if(cardsWrap)sortSection(cardsWrap,".price-card");
+      if(cardsWrap)sortSection(cardsWrap,".tonal-card");
       if(tbody)sortSection(tbody,"tr");
     });
   }

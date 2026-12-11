@@ -77,6 +77,7 @@ import {
   roundDownToThousand,
 } from "../utils/pricing";
 import { useShopMembership } from "../hooks/useShopMembership";
+import { trackBookingCheckoutStart } from "../lib/bookingAnalytics";
 import { getStrictestReleaseDate } from "../utils/deviceReleaseDate";
 import {
   formatPickupMomentVi,
@@ -2707,6 +2708,16 @@ export default function QuickBookModal({
         });
       }
       if (!customerId) throw new Error("Không lấy được customerId");
+
+      // Phễu analytics: khách đã điền xong thông tin và sắp tạo link thanh toán.
+      // Gửi trước /create-payment-link để request kịp đi trước khi chuyển trang sang PayOS.
+      trackBookingCheckoutStart(effectiveDevices[0], {
+        deviceCount: effectiveDevices.length + upsellAccessories.length,
+        modelKeys: effectiveDevices.map((d) => d?.modelKey || d?.model_key || ""),
+        amount: payableTotal,
+        branchId: selectedBranch || null,
+        checkoutMode,
+      });
 
       const fmt = (d) => formatDateForAPIPayload(d);
       const note = [
