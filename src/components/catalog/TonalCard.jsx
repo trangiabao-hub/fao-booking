@@ -183,9 +183,9 @@ function TonalCardInner({
       }
     : {
         "--ink": tone.ink,
-        background: `radial-gradient(ellipse 80% 55% at 50% 52%, color-mix(in srgb, ${tone.bg} 78%, #fff) 0%, ${tone.bg} 72%)`,
+        background: `radial-gradient(ellipse 75% 55% at 50% 50%, color-mix(in srgb, ${tone.bg} 70%, #fff) 0%, ${tone.bg} 80%)`,
       };
-  const wordColor = isSoldOut ? "#d2d2d2" : `color-mix(in srgb, ${tone.bg} 84%, ${tone.ink})`;
+  const wordColor = isSoldOut ? "#d2d2d2" : `color-mix(in srgb, ${tone.bg} 88%, ${tone.ink})`;
 
   const iconBtn =
     "grid h-9 w-9 shrink-0 place-items-center border transition-colors duration-200 sm:h-10 sm:w-10";
@@ -251,7 +251,7 @@ function TonalCardInner({
             }}
             style={fitW ? { width: `${fitW}cqw`, left: `${(100 - fitW) / 2}cqw` } : undefined}
             className={`absolute bottom-[3%] ${fitW ? "h-auto" : "left-[8%] h-[50%] w-[84%]"} object-contain object-bottom transition-transform duration-500 ${
-              isCutout ? "drop-shadow-[0_4cqw_5cqw_rgba(30,20,15,0.18)]" : "mix-blend-multiply"
+              isCutout ? "drop-shadow-[0_3cqw_3cqw_rgba(20,15,10,0.28)]" : "mix-blend-multiply"
             } ${isSoldOut ? "opacity-45 grayscale" : "group-hover:-translate-y-[1.5cqw]"} ${
               availabilityUnknown ? "opacity-70" : ""
             }`}
