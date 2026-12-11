@@ -144,6 +144,27 @@ const CASES = [
     voucher: "SHOP_PARTNER",
     expect: { original: 180000, final: 180000, days: 1 },
   },
+  {
+    name: "30/12/2026 thứ Tư vẫn giảm 20%",
+    start: "2026-12-30T09:00:00+07:00",
+    end: "2026-12-31T09:00:00+07:00",
+    voucher: "20_PERCENT_WEEKDAY",
+    expect: { original: 180000, final: 144000, days: 1 },
+  },
+  {
+    name: "31/12/2026 Tết Dương lịch không giảm",
+    start: "2026-12-31T09:00:00+07:00",
+    end: "2027-01-01T09:00:00+07:00",
+    voucher: "20_PERCENT_WEEKDAY",
+    expect: { original: 180000, final: 180000, days: 1 },
+  },
+  {
+    name: "1/1/2027 Tết Dương lịch không giảm",
+    start: "2027-01-01T09:00:00+07:00",
+    end: "2027-01-02T09:00:00+07:00",
+    voucher: "20_PERCENT_WEEKDAY",
+    expect: { original: 180000, final: 180000, days: 1 },
+  },
 ];
 
 let failed = 0;

@@ -1,5 +1,6 @@
 import { format, isValid } from "date-fns";
 import { formatTimeVi } from "./formatTimeVi";
+import { getTetDayLabel } from "./tetDayLabel";
 
 export function combineDateWithTimeString(dateOnly, timeStr) {
   if (!dateOnly || !timeStr) return null;
@@ -62,15 +63,18 @@ export function formatTimeShort(date) {
 
 export function formatPickupReturnSummary(date) {
   if (!date || !isValid(date)) return "";
-  return `${formatTimeShort(date)} • ${getDayPartLabel(date)} • ${formatWeekdayLabel(
-    date,
-  )} (${format(date, "dd/MM")})`;
+  const tetLabel = getTetDayLabel(date);
+  const weekday = `${formatWeekdayLabel(date)} (${format(date, "dd/MM")})`;
+  const dayName = tetLabel ? `${tetLabel} • ${weekday}` : weekday;
+  return `${formatTimeShort(date)} • ${getDayPartLabel(date)} • ${dayName}`;
 }
 
 /** "21/08 9h sáng" */
 export function formatMomentWithDayPart(date) {
   if (!date || !isValid(date)) return "";
-  return `${format(date, "dd/MM")} ${formatTimeShort(date)} ${getDayPartLabel(date).toLowerCase()}`;
+  const tetLabel = getTetDayLabel(date);
+  const day = tetLabel ? `${format(date, "dd/MM")} · ${tetLabel}` : format(date, "dd/MM");
+  return `${day} ${formatTimeShort(date)} ${getDayPartLabel(date).toLowerCase()}`;
 }
 
 /** "Nhận 21/08 9h sáng" */

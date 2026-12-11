@@ -108,6 +108,8 @@ import {
   isValidTimeParam,
   countWeekdaysInRange,
 } from "../../utils/catalogDatetime";
+import { withTetDayLabel } from "../../utils/tetDayLabel";
+import { tetComboPrefsFromSingleDay } from "../../utils/tetCombo";
 import {
   inferBrand,
   inferBrandHintFromCategoryLabel,
@@ -298,18 +300,27 @@ export default function DeviceCatalogPage() {
       date = today;
       endDate = durationType === "ONE_DAY" ? addDays(today, 1) : today;
     }
+    const tetCombo = tetComboPrefsFromSingleDay(date, endDate);
 
     return normalizeBookingTimePrefs({
-      date,
-      endDate,
-      timeFrom: initialTimeFrom,
-      timeTo: initialTimeTo,
-      pickupType: initialPickupType,
-      pickupSlot: initialPickupSlot,
+      date: tetCombo?.date || date,
+      endDate: tetCombo?.endDate || endDate,
+      timeFrom: tetCombo?.timeFrom || initialTimeFrom,
+      timeTo: tetCombo?.timeTo || initialTimeTo,
+      pickupType: tetCombo?.pickupType || initialPickupType,
+      pickupSlot: tetCombo?.pickupSlot || initialPickupSlot,
       branchId: initialBranchId || p?.branchId || getDefaultBranchId(),
-      durationType,
+      durationType: tetCombo?.durationType || durationType,
     });
   });
+
+  useEffect(() => {
+    setAvailabilityPrefs((prev) => {
+      const combo = tetComboPrefsFromSingleDay(prev.date, prev.endDate);
+      if (!combo) return prev;
+      return { ...prev, ...combo };
+    });
+  }, [availabilityPrefs.date, availabilityPrefs.endDate]);
 
   const {
     availabilityError,
@@ -692,7 +703,7 @@ export default function DeviceCatalogPage() {
     ) {
       return "";
     }
-    const dm = (d) => `${d.getDate()}/${d.getMonth() + 1}`;
+    const dm = (d) => withTetDayLabel(d, `${d.getDate()}/${d.getMonth() + 1}`);
     return `nhận ${formatTimeVi(from)} ${dm(from)}, trả ${formatTimeVi(to)} ${dm(to)}`;
   }, [availabilityRange]);
 
@@ -710,7 +721,7 @@ export default function DeviceCatalogPage() {
     ) {
       return "";
     }
-    const dm = (d) => `${d.getDate()}/${d.getMonth() + 1}`;
+    const dm = (d) => withTetDayLabel(d, `${d.getDate()}/${d.getMonth() + 1}`);
     return `từ ${formatTimeVi(from)} ${dm(from)} đến ${formatTimeVi(to)} ${dm(to)}`;
   }, [availabilityRange]);
 
@@ -2244,6 +2255,15 @@ export default function DeviceCatalogPage() {
     [staffShareModelKeysList, processedDevicesLocalBranch],
   );
 
+  const staffShareModelImages = useMemo(() => {
+    const map = {};
+    for (const row of processedDevicesLocalBranch) {
+      const mk = (row.modelKey || "").trim();
+      if (mk && row.img) map[mk] = row.img;
+    }
+    return map;
+  }, [processedDevicesLocalBranch]);
+
   const staffShareModelPrices = useMemo(() => {
     if (!isStaffUser || !availabilityConfirmed) return {};
     const out = {};
@@ -2295,7 +2315,9 @@ export default function DeviceCatalogPage() {
     if (pocket3) picked.push(pocket3);
 
     return picked.map(({ device, pricing }) => ({
+      modelKey: (device.modelKey || "").trim(),
       label: device.displayName || device.name,
+      img: device.img || "",
       original: pricing.original,
       discounted: pricing.discounted,
     }));
@@ -2402,7 +2424,6 @@ export default function DeviceCatalogPage() {
    */
   const staffShareCategoryGroups = useMemo(() => {
     if (!isStaffUser || !availabilityConfirmed) return [];
-    const MAX_PER_GROUP = 8;
     const groups = [];
     for (const g of catalogMenuGroups) {
       const apiCat = apiCategories.find((c) => `cat_${c.id}` === g.key);
@@ -2414,18 +2435,18 @@ export default function DeviceCatalogPage() {
           searchQuery: "",
           priceRange: "all",
         });
+        // Máy không trống vẫn giữ (ảnh menu hiện như web); tin nhắn chỉ dùng máy còn trống.
         const items = rows
-          .filter(
-            (d) => d.isAvailable && !d.availabilityUnknown && !d.blockedBeforeRelease,
-          )
+          .filter((d) => !d.availabilityUnknown && !d.blockedBeforeRelease)
           .map((d) => ({ device: d, pricing: getDevicePricing(d) }))
           .filter((c) => (c.pricing?.discounted ?? 0) > 0)
-          .slice(0, MAX_PER_GROUP)
           .map(({ device, pricing }) => ({
             modelKey: device.modelKey,
             label: device.displayName || device.name,
+            img: device.img || "",
             original: pricing.original,
             discounted: pricing.discounted,
+            soldOut: !device.isAvailable,
           }));
         if (!items.length) continue;
         const isAll = sub.label === "Tất cả";
@@ -2506,13 +2527,13 @@ export default function DeviceCatalogPage() {
         : availabilityPrefs.timeFrom
           ? formatTimeViFromString(availabilityPrefs.timeFrom)
           : "",
-      fromDate: from && isValid(from) ? format(from, "dd/MM") : "",
+      fromDate: from && isValid(from) ? withTetDayLabel(from, format(from, "dd/MM")) : "",
       toTime: to
         ? formatTimeVi(to)
         : availabilityPrefs.timeTo
           ? formatTimeViFromString(availabilityPrefs.timeTo)
           : "",
-      toDate: to && isValid(to) ? format(to, "dd/MM") : "",
+      toDate: to && isValid(to) ? withTetDayLabel(to, format(to, "dd/MM")) : "",
     };
   }, [availabilityRange, availabilityPrefs]);
 
@@ -2795,10 +2816,12 @@ export default function DeviceCatalogPage() {
                   modelKeys={staffShareModelKeysList}
                   modelLabels={staffShareModelLabels}
                   modelPrices={staffShareModelPrices}
+                  modelImages={staffShareModelImages}
                   hotPicks={staffShareHotPicks}
                   categoryGroups={staffShareCategoryGroups}
                   durationType={pricingContext.durationType}
                   rentalDays={shareRentalDays}
+                  scheduleRange={availabilityRange}
                   hint={
                     staffShareModelKeysList.length
                       ? `Đang chọn: ${staffShareModelLabels.join(", ")} — tin nhắn / link gửi đúng các máy này. Xóa giỏ để gửi cả catalog.`

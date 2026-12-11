@@ -25,6 +25,7 @@ import {
   parsePayOsCodeFromNote,
 } from "../../utils/orderSummary";
 import { inferBookingBranchId } from "../../utils/deviceBranch";
+import { withTetDayLabel } from "../../utils/tetDayLabel";
 import { useShopMembership } from "../../hooks/useShopMembership";
 import ShopPartnerOrders from "./ShopPartnerOrders";
 
@@ -156,7 +157,8 @@ function sortBookingsForTab(list, sortId) {
 
 function formatDateTime(value) {
   if (!value) return "—";
-  return dayjs(value).tz("Asia/Ho_Chi_Minh").format("HH:mm • DD/MM/YYYY");
+  const d = dayjs(value).tz("Asia/Ho_Chi_Minh");
+  return withTetDayLabel(d, d.format("HH:mm • DD/MM/YYYY"));
 }
 
 function formatPrice(value = 0) {

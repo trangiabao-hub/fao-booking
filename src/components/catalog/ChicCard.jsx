@@ -15,6 +15,7 @@ import { BRANCHES } from "../../data/bookingConstants";
 import { formatPriceK } from "../../utils/bookingHelpers";
 import { parseDeviceReleaseDate } from "../../utils/deviceReleaseDate";
 import { formatTimeVi, formatTimeViFromString } from "../../utils/formatTimeVi";
+import { withTetDayLabel } from "../../utils/tetDayLabel";
 import { FALLBACK_IMG } from "../../constants/catalog";
 
 function ChicCardInner({
@@ -167,13 +168,15 @@ function ChicCardInner({
         </button>
       ) : null}
       {sixHourChoicesList.map((c) => {
-        const sixDay =
+        const sixDaySource =
           c.fromDateTime && isValid(c.fromDateTime)
-            ? format(c.fromDateTime, "d/M")
-            : suggestedSlot?.sixHourLabelDay &&
-                isValid(suggestedSlot.sixHourLabelDay)
-              ? format(suggestedSlot.sixHourLabelDay, "d/M")
-              : "";
+            ? c.fromDateTime
+            : suggestedSlot?.sixHourLabelDay && isValid(suggestedSlot.sixHourLabelDay)
+              ? suggestedSlot.sixHourLabelDay
+              : null;
+        const sixDay = sixDaySource
+          ? withTetDayLabel(sixDaySource, format(sixDaySource, "d/M"))
+          : "";
         const timeLabel = c.key === "morning" ? "9h-15h" : "15h-21h";
         return (
           <button

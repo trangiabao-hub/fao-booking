@@ -8,6 +8,7 @@ import { ArrowPathIcon, CheckIcon, ChevronDownIcon } from "@heroicons/react/24/o
 import api from "../../config/axios";
 import { getBranchLabelFromId } from "../../utils/orderSummary";
 import { inferBookingBranchId } from "../../utils/deviceBranch";
+import { withTetDayLabel } from "../../utils/tetDayLabel";
 import ShopPartnerStats from "./ShopPartnerStats";
 
 dayjs.extend(utc);
@@ -472,7 +473,10 @@ function toVn(value) {
 function formatSlot(value) {
   if (!value) return { day: "—", time: "" };
   const d = toVn(value);
-  return { day: `${d.locale("vi").format("dd")}, ${d.format("DD/MM")}`, time: d.format("HH:mm") };
+  return {
+    day: withTetDayLabel(d, `${d.locale("vi").format("dd")}, ${d.format("DD/MM")}`),
+    time: d.format("HH:mm"),
+  };
 }
 
 function pickupHint(b) {

@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import dayjs from "dayjs";
 import api from "../../config/axios";
 import { getBranchLabelFromId } from "../../utils/orderSummary";
+import { withTetDayLabel } from "../../utils/tetDayLabel";
 
 const PRESETS = [
   { id: "this_month", label: "Tháng này" },
@@ -169,8 +170,8 @@ export default function ShopPartnerStats() {
         </div>
       </div>
       <p className="-mt-1 text-[12px] text-[#9a9095]">
-        {range[0].format("DD/MM/YYYY")} – {range[1].format("DD/MM/YYYY")} · so sánh với{" "}
-        {prevFrom.format("DD/MM")} – {prevTo.format("DD/MM/YYYY")}
+        {withTetDayLabel(range[0], range[0].format("DD/MM/YYYY"))} – {withTetDayLabel(range[1], range[1].format("DD/MM/YYYY"))} · so sánh với{" "}
+        {withTetDayLabel(prevFrom, prevFrom.format("DD/MM"))} – {withTetDayLabel(prevTo, prevTo.format("DD/MM/YYYY"))}
       </p>
 
       {error && (

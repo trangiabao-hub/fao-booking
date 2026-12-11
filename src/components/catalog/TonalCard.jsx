@@ -7,6 +7,7 @@ import { BRANCHES } from "../../data/bookingConstants";
 import { TONAL_CARDS } from "../../data/tonalCards";
 import { parseDeviceReleaseDate } from "../../utils/deviceReleaseDate";
 import { formatTimeVi, formatTimeViFromString } from "../../utils/formatTimeVi";
+import { withTetDayLabel } from "../../utils/tetDayLabel";
 import { FALLBACK_IMG } from "../../constants/catalog";
 
 /**
@@ -262,19 +263,37 @@ function TonalCardInner({
         <div className="mx-[7cqw] mt-auto border-t border-[color-mix(in_srgb,var(--ink)_18%,transparent)] py-[4.5cqw]">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              {/* Long multi-day totals (1.456.000đ) get a smaller size; the unit sits on the second line. */}
+              {/* On sale: struck list price large on top, real price smaller below. Long totals (1.456.000đ) shrink. */}
               <div
                 className={`whitespace-nowrap font-semibold leading-none tracking-[-0.045em] ${
-                  vnd(discounted).length >= 10 ? "text-[max(15px,7cqw)]" : "text-[max(17px,8.6cqw)]"
-                }`}
+                  vnd(hasSaving ? original : discounted).length >= 10
+                    ? "text-[max(15px,7cqw)]"
+                    : "text-[max(17px,8.6cqw)]"
+                } ${hasSaving ? "line-through decoration-[0.07em] opacity-50" : ""}`}
                 style={{ color: isSoldOut ? "#8a8a8a" : undefined }}
               >
-                {vnd(discounted)}
+                {vnd(hasSaving ? original : discounted)}
               </div>
               {hasSaving || unitLabel ? (
-                <div className="mt-[0.8cqw] flex items-baseline gap-1.5 whitespace-nowrap text-[max(10px,3.8cqw)] leading-none">
-                  {hasSaving ? <s className="opacity-45 decoration-1">{vnd(original)}</s> : null}
-                  {unitLabel ? <span className="font-medium opacity-60">{unitLabel}</span> : null}
+                <div className="mt-[1.4cqw] flex items-baseline gap-1.5 whitespace-nowrap leading-none">
+                  {hasSaving ? (
+                    <>
+                      <span
+                        className="text-[max(14px,6.2cqw)] font-bold tracking-[-0.03em]"
+                        style={{ color: isSoldOut ? "#8a8a8a" : PINK }}
+                      >
+                        {vnd(discounted)}
+                      </span>
+                      {!isSoldOut ? (
+                        <span className="self-center bg-[#fde8f0] px-[1.4cqw] py-[0.6cqw] text-[max(11px,4.2cqw)] font-bold text-[#c2417e]">
+                          −{Math.round((original - discounted) / 1000).toLocaleString("vi-VN")}k
+                        </span>
+                      ) : null}
+                    </>
+                  ) : null}
+                  {unitLabel ? (
+                    <span className="text-[max(10px,3.8cqw)] font-medium opacity-60">{unitLabel}</span>
+                  ) : null}
                 </div>
               ) : null}
             </div>
@@ -356,12 +375,15 @@ function TonalCardInner({
               </button>
             ) : null}
             {sixHourChoicesList.map((c, ci) => {
-              const sixDay =
+              const sixDaySource =
                 c.fromDateTime && isValid(c.fromDateTime)
-                  ? format(c.fromDateTime, "d/M")
+                  ? c.fromDateTime
                   : suggestedSlot?.sixHourLabelDay && isValid(suggestedSlot.sixHourLabelDay)
-                    ? format(suggestedSlot.sixHourLabelDay, "d/M")
-                    : "";
+                    ? suggestedSlot.sixHourLabelDay
+                    : null;
+              const sixDay = sixDaySource
+                ? withTetDayLabel(sixDaySource, format(sixDaySource, "d/M"))
+                : "";
               return (
                 <button
                   key={c.key}

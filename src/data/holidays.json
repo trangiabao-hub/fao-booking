@@ -1,5 +1,5 @@
 {
-  "description": "Danh sách các ngày lễ/nghỉ hoán đổi trong năm 2026 (không áp dụng discount, xử lý như cuối tuần). Lưu ý: Thứ Bảy/Chủ Nhật không cần liệt kê ở đây nếu hệ thống đã tự xử lý cuối tuần. Đồng bộ với fao/src/data/holidays.json.",
+  "description": "Ngày lễ và nghỉ bù không áp dụng giảm ngày trong tuần (xử lý như cuối tuần). Thứ Bảy/Chủ Nhật không cần liệt kê. Lịch 2027 theo thông báo Chính phủ 11/12/2026. 31/12/2026 tính lễ theo quy ước FAO. Tết 2027 giữ đến mùng 8 như manage. Đồng bộ fao/src/data/holidays.json và fao-camera-web.",
   "holidays": [
     {
       "date": "2026-01-01",
@@ -24,6 +24,34 @@
     {
       "date": "2026-02-20",
       "name": "Tết Nguyên đán (mùng 4 Tết)"
+    },
+    {
+      "date": "2026-04-30",
+      "name": "Ngày Giải phóng miền Nam"
+    },
+    {
+      "date": "2026-05-01",
+      "name": "Ngày Quốc tế Lao động"
+    },
+    {
+      "date": "2026-08-31",
+      "name": "Lễ Quốc khánh"
+    },
+    {
+      "date": "2026-09-01",
+      "name": "Lễ Quốc khánh"
+    },
+    {
+      "date": "2026-09-02",
+      "name": "Lễ Quốc khánh"
+    },
+    {
+      "date": "2026-12-31",
+      "name": "Tết Dương lịch"
+    },
+    {
+      "date": "2027-01-01",
+      "name": "Tết Dương lịch"
     },
     {
       "date": "2027-02-04",
@@ -66,24 +94,36 @@
       "name": "Tết Nguyên đán (mùng 8 Tết)"
     },
     {
-      "date": "2026-04-30",
-      "name": "Ngày Giải phóng miền Nam"
+      "date": "2027-04-16",
+      "name": "Giỗ Tổ Hùng Vương"
     },
     {
-      "date": "2026-05-01",
+      "date": "2027-04-30",
+      "name": "Ngày Chiến thắng"
+    },
+    {
+      "date": "2027-05-01",
       "name": "Ngày Quốc tế Lao động"
     },
     {
-      "date": "2026-08-31",
+      "date": "2027-05-03",
+      "name": "Nghỉ bù 30/4 - 1/5"
+    },
+    {
+      "date": "2027-07-27",
+      "name": "Ngày Thương binh, liệt sĩ"
+    },
+    {
+      "date": "2027-09-02",
       "name": "Lễ Quốc khánh"
     },
     {
-      "date": "2026-09-01",
+      "date": "2027-09-03",
       "name": "Lễ Quốc khánh"
     },
     {
-      "date": "2026-09-02",
-      "name": "Lễ Quốc khánh"
+      "date": "2027-11-24",
+      "name": "Ngày Văn hóa Việt Nam"
     }
   ]
 }

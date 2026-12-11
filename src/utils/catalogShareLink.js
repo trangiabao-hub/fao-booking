@@ -96,6 +96,14 @@ export function formatBranchLabelForShare(branchLabel = "") {
     .trim();
 }
 
+/** "nhận 9h 16/6, trả 9h 17/6" → { pickup: "9h 16/6", dropoff: "9h 17/6" } */
+export function splitPickupReturnSummary(pickupReturnSummary = "") {
+  const match = String(pickupReturnSummary || "")
+    .trim()
+    .match(/^nhận\s+(.+),\s*trả\s+(.+)$/i);
+  return match ? { pickup: match[1], dropoff: match[2] } : null;
+}
+
 /** "nhận 9h 16/6, trả 9h 17/6" → ["Nhận 9h 16/6", "Trả 9h 17/6"] */
 function formatScheduleLinesForShare(pickupReturnSummary = "") {
   const s = String(pickupReturnSummary || "").trim();

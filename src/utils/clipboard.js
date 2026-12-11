@@ -14,6 +14,33 @@ export async function copyTextToClipboard(text) {
     /* rơi xuống fallback bên dưới */
   }
 
+  return copyWithExecCommand(value);
+}
+
+/**
+ * Copy ảnh PNG vào clipboard. Trả về false khi trình duyệt / webview không hỗ trợ ghi ảnh.
+ * Nhận cả Promise<Blob>: Safari chỉ cho ghi clipboard ngay trong cú bấm,
+ * nên phải gọi write() trước rồi mới chờ ảnh vẽ xong.
+ */
+export async function copyImageToClipboard(pngBlobOrPromise) {
+  if (typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) {
+    return false;
+  }
+  const png = Promise.resolve(pngBlobOrPromise).then(async (blob) => {
+    if (!blob) throw new Error("empty image");
+    return blob.type === "image/png"
+      ? blob
+      : new Blob([await blob.arrayBuffer()], { type: "image/png" });
+  });
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function copyWithExecCommand(value) {
   try {
     const textarea = document.createElement("textarea");
     textarea.value = value;

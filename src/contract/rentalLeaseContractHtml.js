@@ -3,6 +3,7 @@
  * Dùng trang /hop-dong-thue-chuan trên fao-booking.
  */
 import dayjs from "dayjs";
+import { getTetDayLabel } from "../utils/tetDayLabel";
 import { formatVND } from "../utils/formatVND";
 import { PRINT_NEUTRAL_BODY, PRINT_NEUTRAL_MUTED } from "../utils/printInkNeutral";
 
@@ -66,9 +67,13 @@ export const buildSingleContractPage = ({
   const to = dayjs(t2);
   const contractMoment = from.isValid() ? from : dayjs();
   const fromHour = from.isValid() ? from.format("HH") : "……";
-  const fromDate = from.isValid() ? from.format("DD/MM/YYYY") : "……/……/……";
+  const withTet = (d, printed) => {
+    const label = d.isValid() ? getTetDayLabel(d) : null;
+    return label ? `${printed} (${label})` : printed;
+  };
+  const fromDate = from.isValid() ? withTet(from, from.format("DD/MM/YYYY")) : "……/……/……";
   const toHour = to.isValid() ? to.format("HH") : "……";
-  const toDate = to.isValid() ? to.format("DD/MM/YYYY") : "……/……/……";
+  const toDate = to.isValid() ? withTet(to, to.format("DD/MM/YYYY")) : "……/……/……";
 
   const rentalPriceText =
     typeof rentalPrice === "number" && Number.isFinite(rentalPrice)

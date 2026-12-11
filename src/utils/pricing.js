@@ -528,7 +528,7 @@ export function computeDiscountBreakdown(basePrice, startDateTime, endDateTime) 
 
   if (discount > 0) {
     if (hasTetDays(start, end)) {
-      discountLabel = "Combo Tết (mùng 1–4) + giảm ngày trong tuần";
+      discountLabel = "Combo Tết giảm 30% (28 Tết–Mùng 3)";
       const range = getAdjustedRange(start, end);
       if (range && !range[1].isBefore(range[0])) {
         totalDays = range[1].diff(range[0], "day") + 1;

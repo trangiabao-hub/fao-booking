@@ -4,6 +4,7 @@ import timezone from "dayjs/plugin/timezone";
 import { BRANCHES } from "../data/bookingConstants";
 import { normalizeBookingBranchId } from "./deviceBranch";
 import { formatDevicesLine } from "./orderSummary";
+import { getTetDayLabel } from "./tetDayLabel";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -51,6 +52,12 @@ function buildEventDescription(details) {
     .join("\n");
 }
 
+function calendarSummary(action, when, deviceLabel) {
+  const tetLabel = getTetDayLabel(when);
+  const whenLabel = tetLabel ? `${action} · ${tetLabel}` : action;
+  return `${whenLabel} — ${deviceLabel}`;
+}
+
 function buildCalendarEvents(details) {
   const deviceLabel = formatDevicesLine(details) || "Thiết bị";
   const uidBase = details.orderIdNew || details.orderCode || "fao-order";
@@ -58,14 +65,14 @@ function buildCalendarEvents(details) {
   return [
     {
       uid: `fao-pickup-${uidBase}@faocamera.vn`,
-      summary: `Nhận máy FAO — ${deviceLabel}`,
+      summary: calendarSummary("Nhận máy FAO", details.bookingFrom, deviceLabel),
       start: details.bookingFrom,
       end: eventEndIso(details.bookingFrom),
       alarmDesc: "Nhắc: còn 1 giờ nữa đến shop nhận máy",
     },
     {
       uid: `fao-return-${uidBase}@faocamera.vn`,
-      summary: `Trả máy FAO — ${deviceLabel}`,
+      summary: calendarSummary("Trả máy FAO", details.bookingTo, deviceLabel),
       start: details.bookingTo,
       end: eventEndIso(details.bookingTo),
       alarmDesc: "Nhắc: còn 1 giờ nữa đến shop trả máy",
@@ -150,7 +157,7 @@ export function openGoogleCalendarPickup(details) {
   const branch = branchMetaFromId(details.branchId);
   const deviceLabel = formatDevicesLine(details) || "Thiết bị";
   openGoogleCalendarEvent({
-    title: `Nhận máy FAO — ${deviceLabel}`,
+    title: calendarSummary("Nhận máy FAO", details.bookingFrom, deviceLabel),
     start: details.bookingFrom,
     end: eventEndIso(details.bookingFrom),
     location: branch.calendarLocation || branch.address,
@@ -163,7 +170,7 @@ export function openGoogleCalendarReturn(details) {
   const branch = branchMetaFromId(details.branchId);
   const deviceLabel = formatDevicesLine(details) || "Thiết bị";
   openGoogleCalendarEvent({
-    title: `Trả máy FAO — ${deviceLabel}`,
+    title: calendarSummary("Trả máy FAO", details.bookingTo, deviceLabel),
     start: details.bookingTo,
     end: eventEndIso(details.bookingTo),
     location: branch.calendarLocation || branch.address,

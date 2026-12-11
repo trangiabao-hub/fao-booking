@@ -1,7 +1,9 @@
-import React, { useMemo, useEffect } from "react";
+import React, { useMemo, useEffect, forwardRef } from "react";
 import { format, addDays, isValid } from "date-fns";
 import vi from "date-fns/locale/vi";
 import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+import "./bookingDatePicker.css";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles } from "lucide-react";
 import { formatTimeVi, formatTimeViFromString } from "../utils/formatTimeVi";
@@ -15,6 +17,12 @@ import {
   getSixHourAutoReturnTime,
   normalizeBookingTimePrefs,
 } from "../utils/bookingTimePrefs";
+import { getTetDayLabel } from "../utils/tetDayLabel";
+import {
+  TET_COMBO_NOTICE,
+  rangeTouchesTetCombo,
+  tetComboPrefsFromSingleDay,
+} from "../utils/tetCombo";
 
 export { getSixHourAutoReturnTime, normalizeBookingTimePrefs };
 
@@ -37,6 +45,46 @@ const SIX_HOUR_MAX_HOURS = 12;
 /** react-datepicker gọi date-fns format(selected) — Invalid Date vẫn truthy → RangeError */
 function pickerSelected(d) {
   return d instanceof Date && isValid(d) ? d : null;
+}
+
+function renderTetDayContents(day, date) {
+  const label = getTetDayLabel(date);
+  if (!label) return day;
+  return (
+    <span className="fao-tet-day" title={label}>
+      <span className="fao-tet-day-num">{day}</span>
+      <span className="fao-tet-day-name">{label}</span>
+    </span>
+  );
+}
+
+const TetDateInput = forwardRef(function TetDateInput({ value, tetDate, ...props }, ref) {
+  const label = getTetDayLabel(tetDate);
+  const shown = value && label ? `${value} · ${label}` : value ?? "";
+  return <input ref={ref} {...props} value={shown} readOnly />;
+});
+
+function BookingDateField({ selected, className, ...props }) {
+  const selectedDate = pickerSelected(selected);
+  return (
+    <DatePicker
+      {...props}
+      selected={selectedDate}
+      className={className}
+      calendarClassName="fao-booking-cal"
+      renderDayContents={renderTetDayContents}
+      customInput={<TetDateInput tetDate={selectedDate} />}
+    />
+  );
+}
+
+function TetComboNotice({ date, endDate }) {
+  if (!rangeTouchesTetCombo(date, endDate)) return null;
+  return (
+    <p className="rounded-xl border border-[#f5c3d8] bg-[#fff6fa] px-3 py-2 text-[12px] font-semibold leading-snug text-[#9a4a68]">
+      {TET_COMBO_NOTICE}
+    </p>
+  );
 }
 
 const ONE_DAY_PICKUP_OPTIONS = [
@@ -117,9 +165,10 @@ function formatSixHourSlotLabel(slot, isGate) {
 
 export function formatPickupReturnSummary(date) {
   if (!date || !isValid(date)) return "";
-  return `${formatTimeShort(date)} • ${getDayPartLabel(date)} • ${formatWeekdayLabel(
-    date,
-  )} (${format(date, "dd/MM")})`;
+  const tetLabel = getTetDayLabel(date);
+  const weekday = `${formatWeekdayLabel(date)} (${format(date, "dd/MM")})`;
+  const dayName = tetLabel ? `${tetLabel} • ${weekday}` : weekday;
+  return `${formatTimeShort(date)} • ${getDayPartLabel(date)} • ${dayName}`;
 }
 
 function countWeekdaysInRange(startDateTime, endDateTime) {
@@ -317,6 +366,22 @@ export default function BookingPrefsForm({
     return Boolean(r && r.getTime() > today.getTime());
   }, [minPickupDate]);
 
+  const handlePickupDate = (nextDate) => {
+    const picked = normalizeDate(nextDate);
+    const combo = tetComboPrefsFromSingleDay(picked, null);
+    if (!combo) {
+      setDate(picked);
+      return;
+    }
+    setDurationType(combo.durationType);
+    setPickupType(combo.pickupType);
+    setPickupSlot(combo.pickupSlot);
+    setTimeFrom(combo.timeFrom);
+    setTimeTo(combo.timeTo);
+    setDate(combo.date);
+    setEndDate(combo.endDate);
+  };
+
   const { fromDateTime, toDateTime } = useMemo(
     () =>
       computeAvailabilityRange({
@@ -441,9 +506,10 @@ export default function BookingPrefsForm({
             <span className="font-black text-amber-950">
               {(() => {
                 const nd = normalizeDate(minPickupDate);
-                return nd && isValid(nd)
-                  ? format(nd, "dd/MM/yyyy")
-                  : "";
+                if (!nd || !isValid(nd)) return "";
+                const tetLabel = getTetDayLabel(nd);
+                const printed = format(nd, "dd/MM/yyyy");
+                return tetLabel ? `${printed} · ${tetLabel}` : printed;
               })()}
             </span>
             .
@@ -505,15 +571,18 @@ export default function BookingPrefsForm({
               <label className={isGate ? gateLabelClass : "text-sm mb-1 font-bold uppercase tracking-wider text-[#777] block"}>
                 Ngày thuê
               </label>
-              <DatePicker
-                selected={pickerSelected(date)}
-                onChange={(nextDate) => setDate(normalizeDate(nextDate))}
+              <BookingDateField
+                selected={date}
+                onChange={handlePickupDate}
                 dateFormat="dd/MM/yyyy"
                 locale="vi"
                 minDate={pickupMinDate}
                 placeholderText="Chọn ngày thuê"
                 className={isGate ? gateFieldClass : "w-full max-w-full min-w-0 rounded-xl border-2 border-[#eee] bg-white font-medium focus:border-[#FF9FCA] focus:outline-none px-4 py-3 text-base"}
               />
+              <div className="mt-1.5">
+                <TetComboNotice date={date} endDate={endDate} />
+              </div>
             </div>
 
             <div className="min-w-0">
@@ -553,9 +622,9 @@ export default function BookingPrefsForm({
             <label className={isGate ? gateLabelClass : "text-sm mb-1 font-bold uppercase tracking-wider text-[#777] block"}>
               Ngày nhận
             </label>
-            <DatePicker
-              selected={pickerSelected(date)}
-              onChange={(nextDate) => setDate(normalizeDate(nextDate))}
+            <BookingDateField
+              selected={date}
+              onChange={handlePickupDate}
               dateFormat="dd/MM/yyyy"
               locale="vi"
               minDate={pickupMinDate}
@@ -567,8 +636,8 @@ export default function BookingPrefsForm({
             <label className={isGate ? gateLabelClass : "text-sm mb-1 font-bold uppercase tracking-wider text-[#777] block"}>
               Ngày trả
             </label>
-            <DatePicker
-              selected={pickerSelected(endDate)}
+            <BookingDateField
+              selected={endDate}
               onChange={(nextDate) => setEndDate(normalizeDate(nextDate))}
               dateFormat="dd/MM/yyyy"
               locale="vi"
@@ -584,6 +653,7 @@ export default function BookingPrefsForm({
               >
                 {QUICK_RETURN_DAY_OFFSETS.map((offset) => {
                   const candidate = normalizeDate(addDays(date, offset));
+                  const tetLabel = candidate ? getTetDayLabel(candidate) : null;
                   const active =
                     endDate &&
                     candidate &&
@@ -604,12 +674,20 @@ export default function BookingPrefsForm({
                       }`}
                     >
                       +{offset} ngày
+                      {tetLabel ? (
+                        <span className="mt-0.5 block text-[10px] font-extrabold leading-tight">
+                          {format(candidate, "d/M")} · {tetLabel}
+                        </span>
+                      ) : null}
                     </button>
                   );
                 })}
               </div>
             )}
           </div>
+        </div>
+        <div className="mt-2">
+          <TetComboNotice date={date} endDate={endDate} />
         </div>
 
         {showTimeSummaryRow ? (

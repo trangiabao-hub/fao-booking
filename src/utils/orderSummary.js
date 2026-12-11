@@ -3,6 +3,7 @@ import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
 import { BRANCHES } from "../data/bookingConstants";
 import { normalizeBookingBranchId } from "./deviceBranch";
+import { withTetDayLabel } from "./tetDayLabel";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -10,7 +11,8 @@ dayjs.extend(timezone);
 /** Định dạng chuẩn khi copy/gửi shop: 09:00, 25/05/2026 */
 export function formatOrderDateTime(dateStr) {
   if (!dateStr) return "";
-  return dayjs(dateStr).tz("Asia/Ho_Chi_Minh").format("HH:mm, DD/MM/YYYY");
+  const d = dayjs(dateStr).tz("Asia/Ho_Chi_Minh");
+  return withTetDayLabel(d, d.format("HH:mm, DD/MM/YYYY"));
 }
 
 export function getBranchLabelFromId(branchId) {
