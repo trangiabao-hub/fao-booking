@@ -174,6 +174,13 @@ export const TONAL_CARDS = {
     "cut": "/cutouts/XS20.webp",
     "w": 57.8
   },
+  "X100VI": {
+    "word": "X100VI",
+    "bg": "#d5d8dc",
+    "ink": "#22262b",
+    "cut": "/cutouts/X100VI.webp",
+    "w": 66.8
+  },
   "X100V": {
     "word": "X100V",
     "bg": "#d5d8dc",
