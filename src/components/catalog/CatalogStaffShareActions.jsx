@@ -377,7 +377,18 @@ export default function CatalogStaffShareActions({
   );
 
   const handleCopyMessage = useCallback(async () => {
-    const url = await resolveShareUrl();
+    // Giỏ trống → link chỉ mở đúng các máy hot liệt kê trong tin (models=), không phải cả catalog.
+    const hotKeys = hasPickedList
+      ? []
+      : hotPicks
+          .filter((p) => (p?.discounted ?? 0) > 0)
+          .map((p) => p.modelKey)
+          .filter(Boolean);
+    const url = hotKeys.length
+      ? await shortenCached(
+          buildCatalogShareUrl(availabilityPrefs, { modelKeys: hotKeys }),
+        )
+      : await resolveShareUrl();
     const text = buildCatalogShareMessage({
       pickupReturnSummary,
       branchLabel,
@@ -393,6 +404,8 @@ export default function CatalogStaffShareActions({
     showToast(ok ? "message" : "error");
   }, [
     resolveShareUrl,
+    shortenCached,
+    availabilityPrefs,
     pickupReturnSummary,
     branchLabel,
     hasPickedList,
