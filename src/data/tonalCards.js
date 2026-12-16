@@ -221,7 +221,7 @@ export const TONAL_CARDS = {
     "bg": "#e8e2db",
     "ink": "#2b2523",
     "cut": "/cutouts/R6.webp",
-    "w": 60.4
+    "w": 60.9
   },
   "R8": {
     "word": "R8",
