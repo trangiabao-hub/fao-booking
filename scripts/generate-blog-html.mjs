@@ -60,6 +60,7 @@ const PROTECTED_STATIC_SLUGS = new Set([
   ...SEO_SLUGS,
   ...DEVICE_REVIEW_SLUGS,
   "bang-gia-thue-may-anh",
+  "faobooth", // hand-made landing page, not a blog post
 ]);
 
 function isProtectedStaticSlug(slug) {
