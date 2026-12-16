@@ -130,7 +130,17 @@
   .info li b{font-weight:600}
   .card .cta{display:grid;grid-template-columns:1fr 1fr;margin-top:0}
 
-  footer{padding:28px var(--gutter) 120px;text-align:center;font-size:var(--t-xs);letter-spacing:.04em;color:var(--ink-3);border-top:1px solid var(--line)}
+  .foot{background:var(--ink);color:rgba(246,239,229,.72);padding:56px 0 120px;font-size:var(--t-sm)}
+  .foot .wrap{display:grid;gap:36px}
+  .foot .logo{font-family:var(--script);font-size:40px;line-height:1;color:var(--gold);text-decoration:none}
+  .f-brand p{margin-top:14px;max-width:34ch;line-height:1.65;text-wrap:pretty}
+  .f-col{display:grid;gap:10px;align-content:start}
+  .f-col h3{font-family:var(--sans);font-size:var(--t-xs);font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+  .f-col a{color:var(--cream);text-decoration:none;line-height:1.5;width:fit-content;border-bottom:1px solid transparent;transition:border-color .2s}
+  .f-col a:hover{border-bottom-color:var(--gold)}
+  .foot .f-base{margin-top:44px;padding-top:20px;border-top:1px solid rgba(246,239,229,.12);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;font-size:var(--t-xs);letter-spacing:.03em;color:rgba(246,239,229,.45)}
+  @media (min-width:861px){ .foot .wrap:first-child{grid-template-columns:1.4fr 1fr 1fr;gap:48px} }
+  @media (max-width:860px){ .foot{text-align:center} .f-brand p{margin-left:auto;margin-right:auto} .f-col a{margin:0 auto} .foot .f-base{justify-content:center;text-align:center} }
 
   /* ---------- mobile dock ---------- */
   .dock{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;grid-template-columns:1fr 1fr;gap:8px;
@@ -142,7 +152,7 @@
 
   .bgw{display:none}
   @media (min-width:861px){
-    footer{padding-bottom:28px}
+    .foot{padding-bottom:28px}
     /* row of backdrop clips, lightly blurred; copy stays bottom-left */
     .hero>.bgv{display:none}
     .hero>.bgw{pointer-events:none;display:block;position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);object-fit:cover;filter:blur(4px)}
@@ -188,8 +198,8 @@
 
 <main id="top">
   <section class="hero">
-    <video class="bgv" src="/faobooth/video/phong-nen.mp4" poster="/faobooth/video/phong-nen.jpg" muted loop playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5" disablepictureinpicture disableremoteplayback tabindex="-1" preload="none" aria-hidden="true"></video>
-    <video class="bgw" src="/faobooth/video/phong-nen-ngang.mp4" poster="/faobooth/video/phong-nen-ngang.jpg" muted loop playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5" disablepictureinpicture disableremoteplayback tabindex="-1" preload="none" aria-hidden="true"></video>
+    <video class="bgv" data-src="/faobooth/video/phong-nen.mp4" autoplay poster="/faobooth/video/phong-nen.jpg" muted loop playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5" disablepictureinpicture disableremoteplayback tabindex="-1" preload="none" aria-hidden="true"></video>
+    <video class="bgw" data-src="/faobooth/video/phong-nen-ngang.mp4" autoplay poster="/faobooth/video/phong-nen-ngang.jpg" muted loop playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5" disablepictureinpicture disableremoteplayback tabindex="-1" preload="none" aria-hidden="true"></video>
     <div class="wrap">
      <div class="copy">
       <span class="label">475 Huỳnh Văn Bánh · Phú Nhuận</span>
@@ -255,7 +265,30 @@
   </section>
 </main>
 
-<footer>Faobooth · 475 Huỳnh Văn Bánh, Phú Nhuận, TP.HCM</footer>
+<footer class="foot">
+  <div class="wrap">
+    <div class="f-brand">
+      <a class="logo" href="#top">faobooth</a>
+      <p>Photobooth 8 phông nền hot trend, in ảnh liền tại chỗ. <span class="nb">Nằm ngay trong tiệm</span> <span class="nb">Fao Sài Gòn.</span></p>
+    </div>
+    <div class="f-col">
+      <h3>Ghé chụp</h3>
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=475+Hu%E1%BB%B3nh+V%C4%83n+B%C3%A1nh+Ph%C3%BA+Nhu%E1%BA%ADn" target="_blank" rel="noopener"><span class="nb">475 Huỳnh Văn Bánh,</span> <span class="nb">Phú Nhuận, TP.HCM</span></a>
+      <a href="https://zalo.me/0901355198" target="_blank" rel="noopener">Zalo 0901 355 198</a>
+      <a href="tel:0901355198">Gọi 0901 355 198</a>
+    </div>
+    <div class="f-col">
+      <h3>Theo dõi</h3>
+      <a href="https://www.facebook.com/Faodigitalcamera" target="_blank" rel="noopener">Facebook</a>
+      <a href="https://www.instagram.com/faodigitalcamera" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://m.me/Faodigitalcamera" target="_blank" rel="noopener">Messenger</a>
+    </div>
+  </div>
+  <div class="wrap f-base">
+    <span>© 2026 Faobooth · Fao Sài Gòn</span>
+    <span>Giá 39K chỉ áp dụng cho <span class="nb">khách thuê máy ảnh</span> <span class="nb">tại Fao Sài Gòn</span></span>
+  </div>
+</footer>
 
 <div class="dock">
   <a class="btn dark" href="#anh">Xem ảnh</a>
@@ -269,16 +302,21 @@
 
   // keep the muted background video playing (some phones pause it in low-power mode)
   const vids = [...document.querySelectorAll(".bgv, .bgw")].filter(v => getComputedStyle(v).display !== "none");
-  vids.forEach(v => { v.preload = "auto"; });
-  const kick = () => vids.forEach(v => v.paused && v.play().catch(() => {}));
-  document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && kick());
-  // some in-app browsers (Zalo/Facebook/Messenger) force videos fullscreen: then stop and keep the poster
+  const kick = () => vids.forEach(v => v.paused && v.src && v.play().catch(() => {}));
   vids.forEach(v => {
-    v.muted = true; v.defaultMuted = true;
+    // muted must be set as property + attribute BEFORE the source loads, or iOS refuses autoplay
+    v.muted = true; v.defaultMuted = true; v.setAttribute("muted", "");
+    v.playsInline = true; v.autoplay = true;
+    // some in-app browsers (Zalo/Facebook/Messenger) force fullscreen: stop and keep the poster
     const giveUp = () => { try { v.webkitExitFullscreen && v.webkitExitFullscreen(); } catch {} v.pause(); v.removeAttribute("src"); v.load(); };
     v.addEventListener("webkitbeginfullscreen", giveUp);
     v.addEventListener("fullscreenchange", () => document.fullscreenElement === v && (document.exitFullscreen(), giveUp()));
+    v.addEventListener("canplay", kick, { once:true });
+    v.src = v.dataset.src;
   });
+  document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && kick());
+  // browsers that only allow playback after a gesture: start on first touch/scroll
+  ["touchend","scroll","click"].forEach(e => addEventListener(e, kick, { once:true, passive:true }));
   kick();
 
   const io = new IntersectionObserver(es => es.forEach(e => {
