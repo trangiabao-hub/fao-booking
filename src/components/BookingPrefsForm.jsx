@@ -62,11 +62,16 @@ const TetDateInput = forwardRef(function TetDateInput({ value, tetDate, ...props
   return <input ref={ref} {...props} value={shown} readOnly />;
 });
 
-function BookingDateField({ selected, className, ...props }) {
+/**
+ * Lịch rộng hơn ô ngày: canh giữa (mặc định) thì ô sát lề trái đẩy lịch ra ngoài màn hình điện thoại.
+ * Ô trái canh mép trái (bottom-start), ô phải truyền "bottom-end".
+ */
+function BookingDateField({ selected, className, popperPlacement = "bottom-start", ...props }) {
   const selectedDate = pickerSelected(selected);
   return (
     <DatePicker
       {...props}
+      popperPlacement={popperPlacement}
       selected={selectedDate}
       className={className}
       calendarClassName="fao-booking-cal"
@@ -635,6 +640,7 @@ export default function BookingPrefsForm({
               dateFormat="dd/MM/yyyy"
               locale="vi"
               minDate={endPickerMinDate}
+              popperPlacement="bottom-end"
               placeholderText="Chọn ngày trả"
               className={isGate ? gateFieldClass : "w-full max-w-full min-w-0 rounded-xl border-2 border-[#eee] bg-white font-medium focus:border-[#FF9FCA] focus:outline-none px-4 py-3 text-base"}
             />
