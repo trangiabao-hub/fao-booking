@@ -1,9 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { XMarkIcon } from "@heroicons/react/24/solid";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination } from "swiper/modules";
 import api from "../config/axios";
 import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
+import {
+  promoBannerHref,
+  trackPromoBannerClick,
+  trackPromoBannerClose,
+  trackPromoBannerView,
+} from "../lib/bookingAnalytics";
 import "swiper/css";
 import "swiper/css/pagination";
 
@@ -15,6 +21,7 @@ const SESSION_DISMISS_KEY = "faoBookingPromoModalDismissed";
 export default function BookingPromoBanners() {
   const [items, setItems] = useState([]);
   const [open, setOpen] = useState(false);
+  const viewSent = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -40,9 +47,13 @@ export default function BookingPromoBanners() {
       /* private mode */
     }
     setOpen(true);
+    if (!viewSent.current) {
+      viewSent.current = true;
+      trackPromoBannerView(items);
+    }
   }, [items]);
 
-  const dismiss = useCallback(() => {
+  const hide = useCallback(() => {
     try {
       sessionStorage.setItem(SESSION_DISMISS_KEY, "1");
     } catch {
@@ -50,6 +61,21 @@ export default function BookingPromoBanners() {
     }
     setOpen(false);
   }, []);
+
+  /** Đóng không bấm banner (X, nền, Esc). */
+  const dismiss = useCallback(() => {
+    trackPromoBannerClose(items);
+    hide();
+  }, [items, hide]);
+
+  /** Bấm vào ảnh banner → mở link tab mới, đóng popup. */
+  const openBanner = useCallback(
+    (banner) => {
+      trackPromoBannerClick(banner);
+      hide();
+    },
+    [hide],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -76,12 +102,12 @@ export default function BookingPromoBanners() {
       >
         {items.map((b) => (
           <SwiperSlide key={b.id}>
-            <BannerSlide banner={b} onDismiss={dismiss} />
+            <BannerSlide banner={b} onOpen={openBanner} />
           </SwiperSlide>
         ))}
       </Swiper>
     ) : (
-      <BannerSlide banner={items[0]} onDismiss={dismiss} />
+      <BannerSlide banner={items[0]} onOpen={openBanner} />
     );
 
   return (
@@ -114,7 +140,7 @@ export default function BookingPromoBanners() {
   );
 }
 
-function BannerSlide({ banner, onDismiss }) {
+function BannerSlide({ banner, onOpen }) {
   const img = (
     <img
       src={banner.imageUrl}
@@ -128,11 +154,11 @@ function BannerSlide({ banner, onDismiss }) {
   if (banner.linkUrl) {
     return (
       <a
-        href={banner.linkUrl}
+        href={promoBannerHref(banner)}
         target="_blank"
         rel="noopener noreferrer"
         className="block outline-none focus-visible:ring-2 focus-visible:ring-pink-400"
-        onClick={() => onDismiss?.()}
+        onClick={() => onOpen?.(banner)}
       >
         {img}
       </a>

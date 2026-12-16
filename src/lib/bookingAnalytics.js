@@ -182,3 +182,65 @@ export function trackContentToCatalog() {
     metaExtra: { step: "catalog_with_content_attribution" },
   });
 }
+
+/** Khoá gom số theo banner (cột modelKey) — admin đếm theo giá trị này. */
+export function promoBannerKey(bannerId) {
+  return `banner:${bannerId}`;
+}
+
+/** Popup banner hiện ra (mỗi lần hiện = 1, kể cả khi có nhiều slide). */
+export function trackPromoBannerView(banners) {
+  for (const b of banners || []) {
+    if (b?.id == null) continue;
+    trackBookingEvent({
+      eventType: "PROMO_BANNER_VIEW",
+      modelKey: promoBannerKey(b.id),
+      metaExtra: { bannerId: b.id, linkUrl: b.linkUrl || null },
+    });
+  }
+}
+
+/** Khách bấm vào ảnh banner (mở link). */
+export function trackPromoBannerClick(banner) {
+  if (banner?.id == null) return;
+  trackBookingEvent({
+    eventType: "PROMO_BANNER_CLICK",
+    modelKey: promoBannerKey(banner.id),
+    metaExtra: { bannerId: banner.id, linkUrl: banner.linkUrl || null },
+  });
+}
+
+/** Khách tắt popup không bấm (nút X, nền, Esc). */
+export function trackPromoBannerClose(banners) {
+  for (const b of banners || []) {
+    if (b?.id == null) continue;
+    trackBookingEvent({
+      eventType: "PROMO_BANNER_CLOSE",
+      modelKey: promoBannerKey(b.id),
+      metaExtra: { bannerId: b.id },
+    });
+  }
+}
+
+/**
+ * Link banner trỏ về faocamera.vn được gắn utm + fao_banner để trang đích (vd /faobooth)
+ * ghi lượt tới nơi. Link ngoài giữ nguyên.
+ */
+export function promoBannerHref(banner) {
+  const raw = banner?.linkUrl;
+  if (!raw) return raw;
+  try {
+    const base = typeof window !== "undefined" ? window.location.origin : "https://faocamera.vn";
+    const u = new URL(raw, base);
+    const own =
+      u.origin === base || /(^|\.)faocamera\.vn$/i.test(u.hostname);
+    if (!own) return raw;
+    if (!u.searchParams.has("utm_source")) u.searchParams.set("utm_source", "web_popup");
+    if (!u.searchParams.has("utm_medium")) u.searchParams.set("utm_medium", "banner");
+    if (!u.searchParams.has("utm_campaign")) u.searchParams.set("utm_campaign", `banner_${banner.id}`);
+    u.searchParams.set("fao_banner", String(banner.id));
+    return u.toString();
+  } catch {
+    return raw;
+  }
+}

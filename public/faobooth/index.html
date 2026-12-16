@@ -357,5 +357,54 @@
   }), { threshold:.12 });
   document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 </script>
+<script>
+  // Lượt tới từ popup banner của web booking (?fao_banner=<id>) + bấm Zalo sau đó.
+  // Ghi vào cùng bảng sự kiện booking; admin xem ở trang Banner.
+  (() => {
+    const API = "https://api.faodigital.vn/api/v1/booking-analytics/events";
+    const visitor = () => {
+      try {
+        let id = localStorage.getItem("fao_booking_visitor_id");
+        if (!id) {
+          id = crypto.randomUUID ? crypto.randomUUID() : "v_" + Date.now() + "_" + Math.random().toString(36).slice(2, 12);
+          localStorage.setItem("fao_booking_visitor_id", id);
+        }
+        return id;
+      } catch { return "anon"; }
+    };
+    const send = (eventType, bannerId, extra) => {
+      try {
+        fetch(API, {
+          method: "POST",
+          keepalive: true,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            eventType,
+            path: location.pathname + location.search,
+            clientSessionId: visitor(),
+            modelKey: "banner:" + bannerId,
+            metaJson: JSON.stringify(Object.assign({ bannerId: Number(bannerId) }, extra || {})),
+            userAgent: navigator.userAgent,
+          }),
+        }).catch(() => {});
+      } catch {}
+    };
+    let bannerId = new URLSearchParams(location.search).get("fao_banner");
+    if (bannerId && !/^\d+$/.test(bannerId)) bannerId = null;
+    const KEY = "faobooth_from_banner";
+    try {
+      if (bannerId) {
+        // reload / quay lại trong cùng phiên không đếm lại
+        if (sessionStorage.getItem(KEY) !== bannerId) send("PROMO_BANNER_LANDING", bannerId);
+        sessionStorage.setItem(KEY, bannerId);
+      } else {
+        bannerId = sessionStorage.getItem(KEY);
+      }
+    } catch {}
+    if (!bannerId) return;
+    document.querySelectorAll('a[href*="zalo.me"]').forEach(a =>
+      a.addEventListener("click", () => send("PROMO_BANNER_ZALO_CLICK", bannerId, { page: "faobooth" })));
+  })();
+</script>
 </body>
 </html>
