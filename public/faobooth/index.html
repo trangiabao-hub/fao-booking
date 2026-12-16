@@ -62,7 +62,7 @@
 
   /* ---------- hero ---------- */
   .hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;color:#fff;background:var(--ink);overflow:hidden}
-  .hero>.bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+  .hero>.bgv{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
   .hero::after{content:"";position:absolute;inset:0;
     background:linear-gradient(180deg,rgba(28,15,10,.45) 0%,rgba(28,15,10,.05) 20%,rgba(28,15,10,.7) 45%,rgba(28,15,10,.95) 72%,var(--ink) 100%)}
   .hero .wrap{position:relative;z-index:1;padding-top:96px;padding-bottom:clamp(40px,7vh,72px)}
@@ -145,7 +145,7 @@
     footer{padding-bottom:28px}
     /* row of backdrop clips, lightly blurred; copy stays bottom-left */
     .hero>.bgv{display:none}
-    .hero>.bgw{display:block;position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);object-fit:cover;filter:blur(4px)}
+    .hero>.bgw{pointer-events:none;display:block;position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);object-fit:cover;filter:blur(4px)}
     /* centred copy, same as phones */
     .hero{align-items:center}
     .hero .wrap{text-align:center;padding-top:72px;padding-bottom:48px}
@@ -188,8 +188,8 @@
 
 <main id="top">
   <section class="hero">
-    <video class="bgv" src="/faobooth/video/phong-nen.mp4" poster="/faobooth/video/phong-nen.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
-    <video class="bgw" src="/faobooth/video/phong-nen-ngang.mp4" poster="/faobooth/video/phong-nen-ngang.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+    <video class="bgv" src="/faobooth/video/phong-nen.mp4" poster="/faobooth/video/phong-nen.jpg" muted loop playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5" disablepictureinpicture disableremoteplayback tabindex="-1" preload="none" aria-hidden="true"></video>
+    <video class="bgw" src="/faobooth/video/phong-nen-ngang.mp4" poster="/faobooth/video/phong-nen-ngang.jpg" muted loop playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5" disablepictureinpicture disableremoteplayback tabindex="-1" preload="none" aria-hidden="true"></video>
     <div class="wrap">
      <div class="copy">
       <span class="label">475 Huỳnh Văn Bánh · Phú Nhuận</span>
@@ -272,7 +272,13 @@
   vids.forEach(v => { v.preload = "auto"; });
   const kick = () => vids.forEach(v => v.paused && v.play().catch(() => {}));
   document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && kick());
-  addEventListener("touchstart", kick, { once:true, passive:true });
+  // some in-app browsers (Zalo/Facebook/Messenger) force videos fullscreen: then stop and keep the poster
+  vids.forEach(v => {
+    v.muted = true; v.defaultMuted = true;
+    const giveUp = () => { try { v.webkitExitFullscreen && v.webkitExitFullscreen(); } catch {} v.pause(); v.removeAttribute("src"); v.load(); };
+    v.addEventListener("webkitbeginfullscreen", giveUp);
+    v.addEventListener("fullscreenchange", () => document.fullscreenElement === v && (document.exitFullscreen(), giveUp()));
+  });
   kick();
 
   const io = new IntersectionObserver(es => es.forEach(e => {
