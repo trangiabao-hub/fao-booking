@@ -97,22 +97,18 @@ export default function BookingPromoBanners() {
         .booking-promo-swiper .swiper-pagination-bullet-active { opacity: 1; background: #db2777; }
       `}</style>
       <div
-        className="relative flex max-h-[min(92vh,900px)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-pink-100"
+        className={`relative ${items.length > 1 ? "w-[min(100%,42rem)]" : "w-fit max-w-full"}`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex shrink-0 justify-end px-2 pt-2">
-          <button
-            type="button"
-            onClick={dismiss}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition hover:bg-black/55"
-            aria-label="Đóng"
-          >
-            <XMarkIcon className="h-6 w-6" />
-          </button>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-3 sm:px-2 sm:pb-4">
-          {inner}
-        </div>
+        {inner}
+        <button
+          type="button"
+          onClick={dismiss}
+          className="absolute right-2 top-2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition hover:bg-black/60"
+          aria-label="Đóng"
+        >
+          <XMarkIcon className="h-6 w-6" />
+        </button>
       </div>
     </div>
   );
@@ -123,7 +119,7 @@ function BannerSlide({ banner, onDismiss }) {
     <img
       src={banner.imageUrl}
       alt=""
-      className="block h-auto w-full max-w-full object-contain object-top align-top"
+      className="mx-auto block h-auto max-h-[calc(100dvh-2rem)] w-auto max-w-full rounded-xl object-contain shadow-2xl"
       loading="eager"
       decoding="async"
     />
@@ -135,7 +131,7 @@ function BannerSlide({ banner, onDismiss }) {
         href={banner.linkUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="block w-full outline-none focus-visible:ring-2 focus-visible:ring-pink-400"
+        className="block outline-none focus-visible:ring-2 focus-visible:ring-pink-400"
         onClick={() => onDismiss?.()}
       >
         {img}
@@ -143,5 +139,5 @@ function BannerSlide({ banner, onDismiss }) {
     );
   }
 
-  return <div className="w-full">{img}</div>;
+  return <div>{img}</div>;
 }
