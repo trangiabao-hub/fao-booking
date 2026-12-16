@@ -1,4 +1,7 @@
 /**
+ * The admin keeps a copy in fao/src/constants/catalogMenu.js (Device Category → "Menu trên web").
+ * Change both files together.
+ *
  * Two-level catalogue menu (brand → sub-group), built on top of the CMS categories.
  *
  * Each sub-group is a "virtual" category: the union of one or more CMS categories (matched by

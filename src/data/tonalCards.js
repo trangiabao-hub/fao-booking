@@ -216,6 +216,13 @@ export const TONAL_CARDS = {
     "cut": "/cutouts/R.webp",
     "w": 60.5
   },
+  "R6": {
+    "word": "R6",
+    "bg": "#e8e2db",
+    "ink": "#2b2523",
+    "cut": "/cutouts/R6.webp",
+    "w": 62.1
+  },
   "R8": {
     "word": "R8",
     "bg": "#e8e2db",
