@@ -179,6 +179,14 @@ function stripBrandPrefix(name = "", categoryLabel = "") {
   return tokens.slice(i).join(" ");
 }
 
+/** Photobooth 79K → 39K cho khách thuê máy — chỉ chi nhánh Phú Nhuận (475 HVB). Không chọn chi nhánh = mặc định Phú Nhuận. */
+export const FAOBOOTH_PROMO_URL = "https://faocamera.vn/faobooth";
+
+function photoboothPromoLines(branch = "") {
+  if (branch && branch !== "Phú Nhuận") return [];
+  return ["", "🎁 Giảm 50% chụp photobooth 📸:", `👉 ${FAOBOOTH_PROMO_URL}`];
+}
+
 function joinShareMessageLines(lines = []) {
   return lines
     .join("\n")
@@ -234,6 +242,7 @@ export function buildCatalogShareMessage({
       "",
       "Anh/chị bấm đặt tại link:",
       link,
+      ...photoboothPromoLines(branch),
     ]);
   }
 
@@ -257,6 +266,7 @@ export function buildCatalogShareMessage({
       "",
       "Anh/chị chọn máy và bấm đặt tại link:",
       link,
+      ...photoboothPromoLines(branch),
     ]);
   }
 
@@ -279,6 +289,7 @@ export function buildCatalogShareMessage({
     "",
     "Anh/chị chọn máy và bấm đặt tại link:",
     link,
+    ...photoboothPromoLines(branch),
   ]);
 }
 
@@ -324,6 +335,7 @@ export function buildCatalogCategoryShareMessage({
     "",
     "Anh/chị chọn máy và bấm đặt tại link:",
     link,
+    ...photoboothPromoLines(branch),
   ]);
 }
 
