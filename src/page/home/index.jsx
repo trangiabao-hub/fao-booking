@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import SlideNav from "../../components/SlideNav";
-import BookingPromoBanners from "../../components/BookingPromoBanners";
 import api from "../../config/axios";
 import { CATALOG_API_TIMEOUT_MS } from "../../constants/catalog";
 import { normalizeDevicesListResponse } from "../../utils/deviceBranch";
@@ -486,7 +485,6 @@ export default function HomePage() {
         Bỏ qua điều hướng
       </a>
       <Header />
-      <BookingPromoBanners />
       <main id="home-main">
         <Hero {...data} />
         <Brands />

@@ -9,6 +9,10 @@ import {
 } from "../lib/bookingAnalytics";
 import { initMetaPixelIfConfigured, trackMetaPageView } from "../lib/metaPixel";
 import { resumeGoogleLogin } from "../utils/resumeGoogleLogin";
+import BookingPromoBanners from "./BookingPromoBanners";
+
+/** Trang khách tự vào (không phải link đơn/frame/thanh toán) — mở poster lần đầu trong phiên. */
+const PROMO_PATHS = new Set(["/", "/catalog", "/menu"]);
 
 /**
  * Bọc toàn bộ route fao-booking: gửi PAGE_VIEW mỗi khi đổi URL (và PageView cho Meta Pixel).
@@ -38,5 +42,10 @@ export default function AnalyticsShell() {
     resumeGoogleLogin();
   }, []);
 
-  return <Outlet />;
+  return (
+    <>
+      <Outlet />
+      {PROMO_PATHS.has(location.pathname) && <BookingPromoBanners />}
+    </>
+  );
 }
