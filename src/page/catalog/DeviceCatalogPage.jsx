@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { format, addDays, isValid } from "date-fns";
 import vi from "date-fns/locale/vi";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
@@ -180,6 +180,13 @@ const pickGroupLens = (sortedGroup) => {
 export default function DeviceCatalogPage() {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
+  /**
+   * Query string this page last wrote to the URL itself. URL -> state skips it: the
+   * state already holds those values, and re-applying them in the same render as a
+   * newer keystroke made the two sync effects swap values forever (q=m <-> no q,
+   * thousands of PAGE_VIEW per tab).
+   */
+  const lastWrittenSearchRef = useRef(null);
   const lastFocusedRef = React.useRef("");
 
   const initialCategory = searchParams.get("category") || "all";
@@ -1946,6 +1953,7 @@ export default function DeviceCatalogPage() {
 
   // Sync filters from URL -> state (support opening shared links with pre-filled filters)
   useEffect(() => {
+    if (searchParams.toString() === lastWrittenSearchRef.current) return;
     const nextCategory = searchParams.get("category") || "all";
     const nextSearchQuery = searchParams.get("q") || "";
     const nextPrice = searchParams.get("price");
@@ -2170,6 +2178,7 @@ export default function DeviceCatalogPage() {
     }
 
     if (nextParams.toString() !== searchParams.toString()) {
+      lastWrittenSearchRef.current = nextParams.toString();
       setSearchParams(nextParams, { replace: true });
     }
   }, [
