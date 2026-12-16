@@ -1,7 +1,11 @@
 /**
  * Combo Tết giảm 30% — cùng các ngày TET_DAYS trong pricing.js.
- * Nhận 9h 28 Tết (4/2), trả 9h Mùng 4 (9/2) thì tính phí 28 Tết đến Mùng 3.
+ * Khách bấm ngày nào trong kỳ nghỉ cũng được (ô lịch giữ ngày khách chọn), nhưng
+ * khoảng thuê thật (giá, máy trống, đơn) luôn nới ra trọn combo: nhận 9h 28 Tết (4/2)
+ * → trả 9h Mùng 4 (9/2) — xem expandToTetCombo, gọi trong computeAvailabilityRange.
  */
+
+import { hasTetDays } from "./pricing";
 
 const COMBO_DATES = [
   "2027-02-04",
@@ -12,7 +16,27 @@ const COMBO_DATES = [
 ];
 
 export const TET_COMBO_NOTICE =
-  "Combo Tết giảm 30% từ 28 Tết đến Mùng 3 (4/2–8/2). Nhận 9h 4/2, trả 9h 9/2.";
+  "Combo Tết giảm 30%: nhận 9h 4/2 (28 Tết) → trả 9h 9/2 (Mùng 4). Giá máy đã áp dụng.";
+
+export const TET_COMBO_FROM = new Date(2027, 1, 4, 9, 0, 0, 0);
+export const TET_COMBO_TO = new Date(2027, 1, 9, 9, 0, 0, 0);
+const COMBO_FROM = TET_COMBO_FROM;
+const COMBO_TO = TET_COMBO_TO;
+
+/**
+ * Khoảng thuê có ngày tính phí trong Tết → nới ra phủ trọn combo (giữ phần khách
+ * chọn dư ra ngoài combo). Combo đã bắt đầu thì không lùi giờ nhận về quá khứ.
+ */
+export function expandToTetCombo(fromDateTime, toDateTime, nowMs = Date.now()) {
+  if (!fromDateTime || !toDateTime) return { fromDateTime, toDateTime };
+  if (!hasTetDays(fromDateTime, toDateTime)) return { fromDateTime, toDateTime };
+  const from =
+    COMBO_FROM.getTime() < fromDateTime.getTime() && COMBO_FROM.getTime() >= nowMs
+      ? new Date(COMBO_FROM)
+      : fromDateTime;
+  const to = COMBO_TO.getTime() > toDateTime.getTime() ? new Date(COMBO_TO) : toDateTime;
+  return { fromDateTime: from, toDateTime: to };
+}
 
 function startOfDay(value) {
   if (!value) return null;
@@ -32,29 +56,6 @@ function iso(date) {
 
 export function isTetComboDay(value) {
   return COMBO_DATES.includes(iso(value));
-}
-
-function daySpan(date, endDate) {
-  const start = startOfDay(date);
-  const end = startOfDay(endDate);
-  if (!start || !end) return 0;
-  return Math.round((end.getTime() - start.getTime()) / 86400000);
-}
-
-/** Chọn đúng 1 ngày trong combo thì mở cả lịch 28 Tết → trả sáng Mùng 4. */
-export function tetComboPrefsFromSingleDay(date, endDate) {
-  if (!isTetComboDay(date)) return null;
-  const span = endDate ? daySpan(date, endDate) : 0;
-  if (span < 0 || span > 1) return null;
-  return {
-    date: new Date(2027, 1, 4),
-    endDate: new Date(2027, 1, 9),
-    durationType: "ONE_DAY",
-    timeFrom: "09:00",
-    timeTo: "09:00",
-    pickupType: "MORNING",
-    pickupSlot: "09:00",
-  };
 }
 
 export function rangeTouchesTetCombo(fromDate, toDate) {

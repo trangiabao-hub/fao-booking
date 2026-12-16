@@ -42,6 +42,7 @@ import {
   computeDiscountBreakdown as computeDiscountBreakdownForCustomer,
   computeShopPartnerBreakdown,
   calculateRentalInfo,
+  hasTetDays,
   roundDownToThousand,
 } from "../../utils/pricing";
 import { useShopMembership } from "../../hooks/useShopMembership";
@@ -72,6 +73,7 @@ import StylishTabs, { StylishSubTabs } from "../../components/catalog/StylishTab
 import { buildCatalogMenu } from "../../constants/catalogMenu";
 import FilterModal from "../../components/catalog/FilterModal";
 import AvailabilityGate from "../../components/catalog/AvailabilityGate";
+import TetComboAlert from "../../components/TetComboAlert";
 import CatalogCuratedScheduleBanner, {
   CatalogScheduleStrip,
 } from "../../components/catalog/CatalogCuratedScheduleBanner";
@@ -109,7 +111,6 @@ import {
   countWeekdaysInRange,
 } from "../../utils/catalogDatetime";
 import { withTetDayLabel } from "../../utils/tetDayLabel";
-import { tetComboPrefsFromSingleDay } from "../../utils/tetCombo";
 import {
   inferBrand,
   inferBrandHintFromCategoryLabel,
@@ -307,27 +308,17 @@ export default function DeviceCatalogPage() {
       date = today;
       endDate = durationType === "ONE_DAY" ? addDays(today, 1) : today;
     }
-    const tetCombo = tetComboPrefsFromSingleDay(date, endDate);
-
     return normalizeBookingTimePrefs({
-      date: tetCombo?.date || date,
-      endDate: tetCombo?.endDate || endDate,
-      timeFrom: tetCombo?.timeFrom || initialTimeFrom,
-      timeTo: tetCombo?.timeTo || initialTimeTo,
-      pickupType: tetCombo?.pickupType || initialPickupType,
-      pickupSlot: tetCombo?.pickupSlot || initialPickupSlot,
+      date,
+      endDate,
+      timeFrom: initialTimeFrom,
+      timeTo: initialTimeTo,
+      pickupType: initialPickupType,
+      pickupSlot: initialPickupSlot,
       branchId: initialBranchId || p?.branchId || getDefaultBranchId(),
-      durationType: tetCombo?.durationType || durationType,
+      durationType,
     });
   });
-
-  useEffect(() => {
-    setAvailabilityPrefs((prev) => {
-      const combo = tetComboPrefsFromSingleDay(prev.date, prev.endDate);
-      if (!combo) return prev;
-      return { ...prev, ...combo };
-    });
-  }, [availabilityPrefs.date, availabilityPrefs.endDate]);
 
   const {
     availabilityError,
@@ -2841,6 +2832,21 @@ export default function DeviceCatalogPage() {
             )}
           </div>
         )}
+
+        {(availabilityConfirmed || showCuratedCustomerBanner) &&
+        availabilityRange?.fromDateTime &&
+        availabilityRange?.toDateTime &&
+        hasTetDays(availabilityRange.fromDateTime, availabilityRange.toDateTime) ? (
+          <TetComboAlert
+            className="mb-3"
+            pickedFrom={availabilityPrefs.date}
+            pickedTo={
+              availabilityPrefs.durationType === "ONE_DAY"
+                ? availabilityPrefs.endDate
+                : availabilityPrefs.date
+            }
+          />
+        ) : null}
 
         <div ref={catalogListAnchorRef} className="scroll-mt-4" aria-hidden />
 

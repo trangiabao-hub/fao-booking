@@ -18,11 +18,9 @@ import {
   normalizeBookingTimePrefs,
 } from "../utils/bookingTimePrefs";
 import { getTetDayLabel } from "../utils/tetDayLabel";
-import {
-  TET_COMBO_NOTICE,
-  rangeTouchesTetCombo,
-  tetComboPrefsFromSingleDay,
-} from "../utils/tetCombo";
+import { expandToTetCombo } from "../utils/tetCombo";
+import TetComboAlert from "./TetComboAlert";
+import { hasTetDays } from "../utils/pricing";
 
 export { getSixHourAutoReturnTime, normalizeBookingTimePrefs };
 
@@ -78,13 +76,9 @@ function BookingDateField({ selected, className, ...props }) {
   );
 }
 
-function TetComboNotice({ date, endDate }) {
-  if (!rangeTouchesTetCombo(date, endDate)) return null;
-  return (
-    <p className="rounded-xl border border-[#f5c3d8] bg-[#fff6fa] px-3 py-2 text-[12px] font-semibold leading-snug text-[#9a4a68]">
-      {TET_COMBO_NOTICE}
-    </p>
-  );
+function TetComboNotice({ from, to, pickedFrom, pickedTo }) {
+  if (!from || !to || !hasTetDays(from, to)) return null;
+  return <TetComboAlert pickedFrom={pickedFrom} pickedTo={pickedTo} />;
 }
 
 const ONE_DAY_PICKUP_OPTIONS = [
@@ -192,7 +186,13 @@ function countWeekdaysInRange(startDateTime, endDateTime) {
   return { totalDays, weekdayDays };
 }
 
+/** Khoảng thuê thật — chạm ngày Tết thì tính trọn combo (xem tetCombo.js). */
 export function computeAvailabilityRange(prefs) {
+  const { fromDateTime, toDateTime } = computePickedRange(prefs);
+  return expandToTetCombo(fromDateTime, toDateTime);
+}
+
+function computePickedRange(prefs) {
   const n = normalizeBookingTimePrefs(prefs);
   if (!n?.date || !n?.timeFrom) {
     return { fromDateTime: null, toDateTime: null };
@@ -265,7 +265,7 @@ export function getAvailabilityRangeError(prefs, fromDateTime, toDateTime) {
   }
   if (toDateTime <= fromDateTime)
     return "Thời gian trả phải sau thời gian nhận.";
-  if (prefs?.durationType === "SIX_HOURS") {
+  if (prefs?.durationType === "SIX_HOURS" && !hasTetDays(fromDateTime, toDateTime)) {
     const hours =
       (toDateTime.getTime() - fromDateTime.getTime()) / (1000 * 60 * 60);
     if (hours > SIX_HOUR_MAX_HOURS + 0.05) {
@@ -367,19 +367,7 @@ export default function BookingPrefsForm({
   }, [minPickupDate]);
 
   const handlePickupDate = (nextDate) => {
-    const picked = normalizeDate(nextDate);
-    const combo = tetComboPrefsFromSingleDay(picked, null);
-    if (!combo) {
-      setDate(picked);
-      return;
-    }
-    setDurationType(combo.durationType);
-    setPickupType(combo.pickupType);
-    setPickupSlot(combo.pickupSlot);
-    setTimeFrom(combo.timeFrom);
-    setTimeTo(combo.timeTo);
-    setDate(combo.date);
-    setEndDate(combo.endDate);
+    setDate(normalizeDate(nextDate));
   };
 
   const { fromDateTime, toDateTime } = useMemo(
@@ -581,7 +569,12 @@ export default function BookingPrefsForm({
                 className={isGate ? gateFieldClass : "w-full max-w-full min-w-0 rounded-xl border-2 border-[#eee] bg-white font-medium focus:border-[#FF9FCA] focus:outline-none px-4 py-3 text-base"}
               />
               <div className="mt-1.5">
-                <TetComboNotice date={date} endDate={endDate} />
+                <TetComboNotice
+            from={fromDateTime}
+            to={toDateTime}
+            pickedFrom={date}
+            pickedTo={durationType === "ONE_DAY" ? endDate : date}
+          />
               </div>
             </div>
 
@@ -687,7 +680,12 @@ export default function BookingPrefsForm({
           </div>
         </div>
         <div className="mt-2">
-          <TetComboNotice date={date} endDate={endDate} />
+          <TetComboNotice
+            from={fromDateTime}
+            to={toDateTime}
+            pickedFrom={date}
+            pickedTo={durationType === "ONE_DAY" ? endDate : date}
+          />
         </div>
 
         {showTimeSummaryRow ? (

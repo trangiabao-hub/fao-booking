@@ -68,7 +68,8 @@ export function getAdjustedRange(start, end) {
   return [adjustedStart, adjustedEnd];
 }
 
-function hasTetDays(start, end) {
+/** Có ngày tính phí nằm trong combo Tết (giá −30%) — dùng để hiện banner đúng với giá. */
+export function hasTetDays(start, end) {
   const range = getAdjustedRange(start, end);
   if (!range) return false;
   const [adjStart, adjEnd] = range;

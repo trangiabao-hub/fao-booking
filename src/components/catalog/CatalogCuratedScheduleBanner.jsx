@@ -5,7 +5,6 @@ import { BRANCHES } from "../../data/bookingConstants";
 import { formatPriceK } from "../../utils/bookingHelpers";
 import { FALLBACK_IMG } from "../../constants/catalog";
 import { withTetDayLabel } from "../../utils/tetDayLabel";
-import { TET_COMBO_NOTICE, rangeTouchesTetCombo } from "../../utils/tetCombo";
 
 const WEEKDAY_VI = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 
@@ -97,11 +96,6 @@ export function CatalogScheduleStrip({
           </button>
         ) : null}
       </div>
-      {rangeTouchesTetCombo(rangeFrom, rangeTo) ? (
-        <p className="mt-1 pl-[22px] text-[11.5px] font-bold leading-snug text-[#c9185b]">
-          {TET_COMBO_NOTICE}
-        </p>
-      ) : null}
       {branch ? (
         <div className="flex min-h-[34px] items-center gap-2 border-t border-dashed border-[#f3dbe6]">
           <MapPin size={14} className="shrink-0 text-[#E85C9C]" aria-hidden />
