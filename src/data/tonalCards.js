@@ -242,7 +242,21 @@ export const TONAL_CARDS = {
     "bg": "#e2e2e1",
     "ink": "#24262a",
     "cut": "/cutouts/A6400.webp",
-    "w": 69.3
+    "w": 72.5
+  },
+  "A6400105": {
+    "word": "A6400",
+    "bg": "#e2e2e1",
+    "ink": "#24262a",
+    "cut": "/cutouts/A6400105.webp",
+    "w": 81.8
+  },
+  "A640018-50": {
+    "word": "A6400",
+    "bg": "#e2e2e1",
+    "ink": "#24262a",
+    "cut": "/cutouts/A640018-50.webp",
+    "w": 81.9
   },
   "XM5": {
     "word": "XM5",
