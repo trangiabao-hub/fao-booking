@@ -95,7 +95,7 @@ export const TONAL_CARDS = {
     "bg": "#d5d8dc",
     "ink": "#22262b",
     "cut": "/cutouts/XT20.webp",
-    "w": 60.7
+    "w": 58.9
   },
   "XS10": {
     "word": "XS10",
@@ -193,7 +193,7 @@ export const TONAL_CARDS = {
     "bg": "#e4e2da",
     "ink": "#272620",
     "cut": "/cutouts/XT30.webp",
-    "w": 63.1
+    "w": 58.0
   },
   "S23": {
     "word": "S23",

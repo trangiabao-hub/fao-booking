@@ -61,6 +61,10 @@ function TonalCardInner({
   const word = art?.word || deriveWord(device.displayName);
   const imgSrc = art?.cut || device.img || FALLBACK_IMG;
   const isCutout = !!art?.cut;
+  const lensText = String(device.lens || "").trim();
+  const lensMatch = lensText.match(/^(len(?:s)?(?:\s+kit)?)\s+(.+)$/i);
+  const lensLabel = lensMatch ? (/kit/i.test(lensMatch[1]) ? "Len kit" : "Len") : "";
+  const lensValue = lensMatch ? lensMatch[2] : lensText;
   /** Per-model width so every product shows at about the same visual size (see tonalCards `w`). */
   const fitW = isCutout && art?.w ? art.w : 0;
 
@@ -259,8 +263,20 @@ function TonalCardInner({
           />
         </div>
 
+        {/* Lens caption (device.lens from the admin): same micro type as the name line on top,
+            so the card reads name → art → lens → price. Keeps its height when empty so buttons line up. */}
+        <div
+          title={lensText || undefined}
+          className={`mx-[7cqw] mt-auto flex min-h-[max(15px,5.6cqw)] items-baseline gap-[1.6cqw] whitespace-nowrap pb-[2.8cqw] pt-[3.2cqw] text-[max(9px,3.4cqw)] uppercase leading-none tracking-[0.16em] ${
+            isSoldOut ? "opacity-70" : ""
+          }`}
+        >
+          {lensLabel ? <span className="shrink-0 font-semibold opacity-45">{lensLabel}</span> : null}
+          {lensValue ? <span className="min-w-0 truncate font-semibold opacity-80">{lensValue}</span> : null}
+        </div>
+
         {/* Price + actions — row 1: price; row 2: cart icon + "Đặt máy". "Xem feedback" closes the card. */}
-        <div className="mx-[7cqw] mt-auto border-t border-[color-mix(in_srgb,var(--ink)_18%,transparent)] py-[4.5cqw]">
+        <div className="mx-[7cqw] border-t border-[color-mix(in_srgb,var(--ink)_18%,transparent)] py-[4.5cqw]">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               {/* On sale: struck list price large on top, real price smaller below. Long totals (1.456.000đ) shrink. */}
@@ -422,7 +438,7 @@ function tonalPropsEqual(prev, next) {
   for (const k of keys) if (prev[k] !== next[k]) return false;
   const dk = [
     "modelKey", "isAvailable", "availabilityUnknown", "blockedBeforeRelease", "displayName",
-    "img", "priceOneDay", "crossBranchOnly", "primaryBookBranchId",
+    "img", "priceOneDay", "crossBranchOnly", "primaryBookBranchId", "lens",
   ];
   for (const k of dk) if (prev.device?.[k] !== next.device?.[k]) return false;
   for (const k of ["original", "discounted", "durationType", "billableDays"])
