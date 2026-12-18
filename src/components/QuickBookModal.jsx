@@ -3477,6 +3477,14 @@ export default function QuickBookModal({
                           ? `Đơn này tích thêm +${earnedPointPreview.toLocaleString("vi-VN")} điểm`
                           : "Chưa trừ được cho đơn này, để dành đơn sau"}
                       </p>
+                      {earnedPointPreview > 0 &&
+                        (maxPointToUse > 0 || memberPoint <= 0) && (
+                          <p className="text-[11px] leading-snug text-amber-900/60">
+                            tương đương giảm{" "}
+                            {earnedPointPreview.toLocaleString("vi-VN")}k cho
+                            đơn hàng tiếp theo
+                          </p>
+                        )}
                     </div>
                     {maxPointToUse > 0 && (
                       <button
