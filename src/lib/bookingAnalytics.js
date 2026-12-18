@@ -111,6 +111,35 @@ export function trackCatalogBookClick(device, source) {
   });
 }
 
+const unavailableSent = new Set();
+
+/**
+ * Khách chọn ngày/giờ mà model đang hết máy (nhu cầu bị mất) — admin "Tín hiệu mua máy".
+ * Một lần mỗi model + khung giờ + nguồn trong một lần mở trang.
+ * source: "notify_click" (bấm "Báo khi có máy"), "focus" (vào từ link / tìm đúng model đó).
+ */
+export function trackCatalogUnavailable(device, source, slot) {
+  const modelKey = (device?.modelKey || device?.model_key || "").trim();
+  if (!modelKey) return;
+  const key = `${modelKey}|${slot?.from || ""}|${slot?.to || ""}|${source || ""}`;
+  if (unavailableSent.has(key)) return;
+  unavailableSent.add(key);
+  trackBookingEvent({
+    eventType: "CATALOG_UNAVAILABLE",
+    path: "/catalog",
+    deviceId: device.id ?? null,
+    modelKey,
+    deviceLabel: device.displayName || device.name || "",
+    metaExtra: {
+      source: source || "catalog",
+      from: slot?.from || null,
+      to: slot?.to || null,
+      branchId: slot?.branchId || null,
+      otherBranchFree: !!device.crossBranchOnly,
+    },
+  });
+}
+
 export function trackBookingCheckoutStart(device, meta) {
   if (!device) return;
   trackBookingEvent({

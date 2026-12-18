@@ -23,7 +23,10 @@ import {
 import api from "../../config/axios";
 import FloatingContactButton from "../../components/FloatingContactButton";
 import QuickBookModal from "../../components/QuickBookModal";
-import { trackCatalogBookClick } from "../../lib/bookingAnalytics";
+import {
+  trackCatalogBookClick,
+  trackCatalogUnavailable,
+} from "../../lib/bookingAnalytics";
 import SlideNav from "../../components/SlideNav";
 import BookingPrefsForm, {
   normalizeDate,
@@ -466,8 +469,25 @@ export default function DeviceCatalogPage() {
     setNotifySuccessModal(true);
   }, []);
 
+  /** Khung giờ khách đang xem — kèm vào sự kiện "hết máy" (CATALOG_UNAVAILABLE). */
+  const unavailableSlot = useMemo(() => {
+    if (!availabilityConfirmed) return null;
+    const { fromDateTime, toDateTime } = computeAvailabilityRange(availabilityPrefs);
+    if (!fromDateTime || !toDateTime) return null;
+    const iso = (d) => {
+      const t = d instanceof Date ? d : new Date(d);
+      return Number.isNaN(t.getTime()) ? String(d) : t.toISOString();
+    };
+    return {
+      from: iso(fromDateTime),
+      to: iso(toDateTime),
+      branchId: availabilityPrefs.branchId || null,
+    };
+  }, [availabilityConfirmed, availabilityPrefs]);
+
   const handleNotifyWaitlistClick = useCallback(
     async (device) => {
+      trackCatalogUnavailable(device, "notify_click", unavailableSlot);
       const token = loadCustomerSession()?.token;
       if (!token) {
         try {
@@ -500,7 +520,7 @@ export default function DeviceCatalogPage() {
         }
       }
     },
-    [proceedWithWaitlist],
+    [proceedWithWaitlist, unavailableSlot],
   );
 
   const handleAlternateBranchQuickBook = useCallback((device, branchId) => {
@@ -2590,6 +2610,40 @@ export default function DeviceCatalogPage() {
     isLoading,
     displayDevicesLocalBranch,
     handleQuickBook,
+  ]);
+
+  // Khách vào từ link của một model (modelKey/focusModel) hoặc tìm đúng tên model,
+  // đã chọn giờ, mà model đó hết máy → ghi nhu cầu bị mất.
+  useEffect(() => {
+    if (!unavailableSlot || !availabilityReady || isLoading) return;
+    const urlMk = modelKeyFromUrl.toLowerCase();
+    const focusNm = focusModelParam ? compactSearchText(focusModelParam) : "";
+    const q = compactSearchText(searchQuery || "");
+    if (!urlMk && !focusNm && q.length < 2) return;
+    // Chỉ đúng model khách nhắm tới: "r50" là R50, không phải R50V hay lens "… for R50".
+    const isTarget = (d) => {
+      const mk = (d.modelKey || "").trim().toLowerCase();
+      const nm = compactSearchText(d.displayName || "");
+      if (urlMk && mk === urlMk) return true;
+      if (focusNm && nm === focusNm) return true;
+      if (q.length < 2) return false;
+      if (mk === q || nm === q) return true;
+      return nm.endsWith(q) && !/len/.test(nm);
+    };
+    const targets = displayDevicesLocalBranch.filter(isTarget);
+    // Tìm chung chung ra nhiều model ("canon") thì không tính là muốn model cụ thể.
+    if (targets.length === 0 || targets.length > 2) return;
+    targets
+      .filter((d) => d.isAvailable === false && !d.availabilityUnknown)
+      .forEach((d) => trackCatalogUnavailable(d, "focus", unavailableSlot));
+  }, [
+    unavailableSlot,
+    availabilityReady,
+    isLoading,
+    modelKeyFromUrl,
+    focusModelParam,
+    searchQuery,
+    displayDevicesLocalBranch,
   ]);
 
   return (
