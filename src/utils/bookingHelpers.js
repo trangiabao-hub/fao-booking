@@ -59,12 +59,17 @@ export function formatPriceK(price) {
 /**
  * Format datetime cho API payload - đồng bộ manage (Asia/Ho_Chi_Minh).
  * Output có offset +07:00 để backend parse đúng múi giờ.
+ *
+ * Ngày giờ khách chọn (t1/t2 từ combineDateWithTime) là "giờ đồng hồ" theo giờ VN
+ * dựng bằng getter local của trình duyệt — giữ nguyên giờ đồng hồ, gắn +07:00.
+ * Không đổi múi giờ: máy khách để múi khác (Windows mặc định UTC−8) từng làm
+ * đơn 20/12 15:00 thành 21/12 06:00 (#25441).
  */
 export function formatDateForAPIPayload(date) {
   if (!date) return null;
-  const d = dayjs(date);
-  if (!d.isValid()) return null;
-  return d.tz("Asia/Ho_Chi_Minh").format();
+  const d = date instanceof Date ? date : new Date(date);
+  if (!isValid(d)) return null;
+  return `${format(d, "yyyy-MM-dd'T'HH:mm:ss")}+07:00`;
 }
 
 /**
