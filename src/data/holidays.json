@@ -1,5 +1,5 @@
 {
-  "description": "Ngày lễ và nghỉ bù không áp dụng giảm ngày trong tuần (xử lý như cuối tuần). Thứ Bảy/Chủ Nhật không cần liệt kê. Lịch 2027 theo thông báo Chính phủ 11/12/2026. 31/12/2026 tính lễ theo quy ước FAO. Tết 2027 giữ đến mùng 8 như manage. Đồng bộ fao/src/data/holidays.json và fao-camera-web.",
+  "description": "Ngày lễ và nghỉ bù không áp dụng giảm ngày trong tuần (xử lý như cuối tuần). Thứ Bảy/Chủ Nhật không cần liệt kê. \"since\" = chỉ áp cho đơn tạo từ mốc đó (đơn cũ đổi lịch giữ giá cũ). Lịch 2027 theo thông báo Chính phủ 11/12/2026. 24–25/12 (Noel) và 31/12/2026 tính lễ theo quy ước FAO. Tết 2027 giữ đến mùng 8 như manage. Đồng bộ fao/src/data/holidays.json và fao-camera-web.",
   "holidays": [
     {
       "date": "2026-01-01",
@@ -44,6 +44,16 @@
     {
       "date": "2026-09-02",
       "name": "Lễ Quốc khánh"
+    },
+    {
+      "date": "2026-12-24",
+      "name": "Giáng sinh (Noel)",
+      "since": "2026-12-21T09:45:00+07:00"
+    },
+    {
+      "date": "2026-12-25",
+      "name": "Giáng sinh (Noel)",
+      "since": "2026-12-21T09:45:00+07:00"
     },
     {
       "date": "2026-12-31",
