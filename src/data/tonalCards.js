@@ -153,6 +153,13 @@ export const TONAL_CARDS = {
     "cut": "/cutouts/GU.webp",
     "w": 41.3
   },
+  "GUCB": {
+    "word": "GO",
+    "bg": "#e2e2e1",
+    "ink": "#24262a",
+    "cut": "/cutouts/GUCB.webp",
+    "w": 71.3
+  },
   "ISEV": {
     "word": "EVO",
     "bg": "#ead8db",
